@@ -1,0 +1,17 @@
+const { MethodNotAllowedError } = require("../middleware/error");
+
+const router = require("express").Router();
+
+router.use((req, res, next) => {
+    const hasHandler = router.stack.find(layer => layer.route && layer.route.path === req.path);
+    if (hasHandler && !hasHandler.route.methods[req.method.toLowerCase()]) {
+        next(new MethodNotAllowedError({ method: req.method, path: req.path }));
+    } else {
+        next();
+    }
+})
+
+router.use('/organizations', require('./organization-route'));
+router.use('/users', require('./user-route'));
+
+module.exports = router;
