@@ -75,7 +75,7 @@ exports.verifyUser = async (payload) => {
     );
   }
 
-  const isVerified = await publicUser.verifyPassword(password);
+  const isVerified = await publicUser.matchPassword(password);
 
   if (!isVerified) {
     throw new UnauthorizedError(

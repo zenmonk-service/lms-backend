@@ -1,5 +1,6 @@
 const { Model } = require("sequelize");
 const { isValidUUID } = require("../../common/validator");
+const bcrypt = require("bcrypt");
 
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
@@ -11,8 +12,8 @@ module.exports = (sequelize, DataTypes) => {
       });
     }
 
-    verifyPassword(password) {
-      return this.password === password;
+    async matchPassword(enteredPassword) {
+      return await bcrypt.compare(enteredPassword, this.password);
     }
   }
   User.init(
@@ -98,6 +99,13 @@ module.exports = (sequelize, DataTypes) => {
       deletedAt: "deleted_at",
     }
   );
+
+  User.addHook("beforeSave", async (user) => {
+    if (user.changed("password")) {
+      const salt = await bcrypt.genSalt(10);
+      user.password = await bcrypt.hash(user.password, salt);
+    }
+  });
 
   return User;
 };
