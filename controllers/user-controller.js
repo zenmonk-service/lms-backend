@@ -11,6 +11,16 @@ exports.createUser = async (req, res, next) => {
 }
 
 
+exports.getFilteredUsers = async (req, res, next) => {
+    try {
+        const response = await userService.getFilteredUsers(req);
+        if (!response.total) return res.status(HTTP_STATUS_CODE.ENUM.NO_CONTENT).json({ message: "No user found." });
+        res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
+    } catch (err) {
+        next(err);
+    }
+}
+
 
 
 exports.listUserOrganizations = async (req, res, next) => {
@@ -27,6 +37,15 @@ exports.verifyUser = async (req, res, next) => {
     try {
         const response = await userService.verifyUser(req);
         res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
+    } catch (err) {
+        next(err);
+    }
+}
+
+exports.updatePassword = async (req, res, next) => {
+    try {
+        await userService.updatePassword(req);
+        res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "Password updated successfully." });
     } catch (err) {
         next(err);
     }

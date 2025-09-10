@@ -1,7 +1,5 @@
 const { setSchema } = require("../lib/schema");
 const {
-  BadRequestError,
-  ForbiddenError,
   NotFoundError,
   UnauthorizedError,
 } = require("../middleware/error");
@@ -46,6 +44,32 @@ exports.createUserService = async (payload) => {
   }
 };
 
+exports.getFilteredUsers = async (payload) => {
+  let {
+    status,
+    email = "",
+    archive = false,
+    page = 1,
+    limit = 10,
+    organization_uuid,
+    role_uuid,
+    department_uuid,
+    child_uuid,
+  } = payload.query;
+
+  return userRepository.getFilteredUsers(
+    {
+      email,
+      status,
+      organization_uuid,
+      role_uuid,
+      department_uuid,
+      child_uuid,
+    },
+    { archive, page, limit }
+  );
+};
+
 exports.listUserOrganizations = async (payload) => {
   const { user_id } = payload.params;
   try {
@@ -85,4 +109,21 @@ exports.verifyUser = async (payload) => {
   }
 
   return publicUser;
+};
+
+exports.updatePassword = async (payload) => {
+  const { user_uuid } = payload.params;
+  const { password } = payload.body;
+
+  const user = await publicUserRepository.findOne({ user_id: user_uuid });
+
+  if (!user) {
+    throw new NotFoundError(
+      "User not found",
+      "User with provided id not found"
+    );
+  }
+
+  await user.updatePassword(password);
+  return user.save();
 };

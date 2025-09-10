@@ -15,6 +15,10 @@ module.exports = (sequelize, DataTypes) => {
     async matchPassword(enteredPassword) {
       return await bcrypt.compare(enteredPassword, this.password);
     }
+
+    updatePassword(password) {
+      this.setDataValue("password", password);
+    }
   }
   User.init(
     {
