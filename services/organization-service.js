@@ -11,5 +11,3 @@ exports.CreateOrganizationService = async (payload) => {
 
   await createSchemaAndRunMigrations(schemaName);
 };
-
-

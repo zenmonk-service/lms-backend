@@ -25,13 +25,21 @@ module.exports = {
           allowNull: false,
           unique: true,
         },
-        password: {
-          type: DataTypes.STRING,
+        role_id: {
+          type: DataTypes.INTEGER,
           allowNull: false,
+          references: {
+            model: "role",
+            key: "id",
+          },
         },
-        role: {
-          type: DataTypes.STRING,
-          allowNull: false,
+        parent_id: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          references: {
+            model: "user",
+            key: "id",
+          },
         },
         createdAt: {
           type: DataTypes.DATE,

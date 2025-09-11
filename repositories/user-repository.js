@@ -12,14 +12,36 @@ class UserRepository extends BaseRepository {
     });
   }
 
+  _getAssociation() {
+    const include = [
+      {
+        association: this.model.role,
+        include: [
+          {
+            association: db.role.role_permissions,
+            include: [
+              {
+                association: db.role_permission.permission,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        association: this.model.personal_detail,
+      },
+      {
+        association: this.model.profile_image,
+      },
+    ];
+    return include;
+  }
+
   async getFilteredUsers(
     {
       email,
       status,
-      organization_uuid,
       role_uuid,
-      department_uuid,
-      child_uuid,
     },
     { archive, page: pageOption, limit: limitOption }
   ) {
@@ -31,57 +53,16 @@ class UserRepository extends BaseRepository {
     if (archive) paranoid = false;
     const { offset, limit, page } = new Paginator(pageOption, limitOption);
     const include = [];
-    if (organization_uuid) {
-      include.push({
-        association: this.model.organization,
-        where: { uuid: { [Op.eq]: organization_uuid } },
-        attributes: [],
-      });
-      countAssociation.push({
-        association: this.model.organization,
-        where: { uuid: { [Op.eq]: organization_uuid } },
-        attributes: [],
-      });
-    }
     if (role_uuid)
       include.push({
         association: this.model.organization_role,
         where: { role_id: { [Op.eq]: this.getLiteralFrom("role", role_uuid) } },
         attributes: [],
       });
-    if (department_uuid)
-      include.push({
-        association: this.model.department,
-        where: { uuid: { [Op.eq]: department_uuid } },
-        attributes: [],
-      });
-    // include.push({
-    //   association: this.model.leave_balances,
-    //   attributes: [],
-    // });
 
     const response = await this.model.findAndCountAll({
       where: criteria,
-      attributes: {
-        // include: [
-        //   [
-        //     this.sequelize.fn(
-        //       "SUM",
-        //       this.sequelize.col("leave_balances.leaves_allocated")
-        //     ),
-        //     "total_allocated_leaves",
-        //   ],
-        //   [
-        //     this.sequelize.fn(
-        //       "SUM",
-        //       this.sequelize.col("leave_balances.balance")
-        //     ),
-        //     "total_leave_balance",
-        //   ],
-        // ],
-      },
       include,
-      group: ["User.id"],
     });
 
     response.current_page = page + 1;
@@ -93,13 +74,12 @@ class UserRepository extends BaseRepository {
 
     return response;
   }
-
   async getUserById(userId, withAssociations = true, transaction) {
     let criteria = { user_id: { [Op.eq]: userId } };
-    // const include = this._getAssociation();
+    const include = this._getAssociation();
     return this.findOne(
       criteria,
-      [],
+      withAssociations ? include : [],
       undefined,
       undefined,
       transaction
