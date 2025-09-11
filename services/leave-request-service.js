@@ -1,0 +1,401 @@
+const { Op } = require("sequelize");
+const { NotFoundError, BadRequestError } = require("../middleware/error");
+const {
+  AttendanceStatus,
+} = require("../models/attendance/attendance-status-enum");
+const { isValidDate, isValidUUID } = require("../models/common/validator");
+const {
+  LeaveRequestStatus,
+} = require("../models/leave/leave-request-status-enum");
+const { LeaveRequestType } = require("../models/leave/leave-request-type-enum");
+const {
+  attendanceRepository,
+} = require("../repositories/attendance-repository");
+const {
+  leaveBalanceRepository,
+} = require("../repositories/leave-balance-repository");
+const {
+  leaveRequestManagerRepository,
+} = require("../repositories/leave-request-manager-repository");
+
+const {
+  leaveTypeRepository,
+} = require("../repositories/leave-type-repository");
+const {
+  transactionRepository,
+} = require("../repositories/transaction-repository");
+const { userRepository } = require("../repositories/user-repository");
+const {
+  leaveRequestRepository,
+} = require("../repositories/leave-request-repository");
+
+exports.validatingQueryParameters = async (payload) => {
+  let {
+    user_uuid,
+    leave_type_uuid,
+    manager_uuid,
+    organization_uuid,
+    date,
+    start_date,
+    end_date,
+    department_uuid,
+    status,
+    archive = false,
+  } = payload.query;
+
+  // Convert archive string to a boolean
+  if (archive === "true" || archive === true) payload.query.archive = true;
+  else payload.query.archive = false;
+
+  // Convert date string to a date object
+  if (date && !isValidDate(date))
+    throw new BadRequestError(
+      "Invalid date.",
+      "Date parameter is not a valid date string."
+    );
+  if (date) payload.query.date = new Date(date);
+
+  // Convert start_date string to a date object
+  if (start_date && !isValidDate(start_date))
+    throw new BadRequestError(
+      "Invalid start date.",
+      "Start date parameter is not a valid date string."
+    );
+  if (start_date) payload.query.start_date = new Date(start_date);
+  else payload.query.start_date = new Date(new Date().getFullYear(), 0, 1);
+
+  // Convert end_date string to a date object
+  if (end_date && !isValidDate(end_date))
+    throw new BadRequestError(
+      "Invalid end date.",
+      "End date parameter is not a valid date string."
+    );
+  if (end_date) payload.query.end_date = new Date(end_date);
+  else payload.query.end_date = new Date(+new Date().getFullYear() + 1, 0, 1);
+
+  if (user_uuid && !isValidUUID(user_uuid))
+    throw new BadRequestError(
+      "Invalid user uuid.",
+      "User uuid is not a valid uuid string."
+    );
+
+  if (leave_type_uuid && !isValidUUID(leave_type_uuid))
+    throw new BadRequestError(
+      "Invalid leave type uuid.",
+      "Leave type uuid is not a valid uuid string."
+    );
+
+  if (manager_uuid && !isValidUUID(manager_uuid))
+    throw new BadRequestError(
+      "Invalid manager uuid.",
+      "Manager uuid is not a valid uuid string."
+    );
+
+  if (organization_uuid && !isValidUUID(organization_uuid))
+    throw new BadRequestError(
+      "Invalid organization uuid.",
+      "Organization uuid is not a valid uuid string."
+    );
+
+  if (department_uuid && !isValidUUID(department_uuid))
+    throw new BadRequestError(
+      "Invalid department uuid.",
+      "Department uuid is not a valid uuid string."
+    );
+
+  if (status && !LeaveRequestStatus.isValidValue(status))
+    throw new BadRequestError(
+      "Invalid status.",
+      "Status parameter is not a valid status string."
+    );
+
+  return payload;
+};
+
+exports.getFilteredLeaveRequests = async (payload) => {
+  payload = await this.validatingQueryParameters(payload);
+  let {
+    user_uuid,
+    leave_type_uuid,
+    manager_uuid,
+    date,
+    date_range,
+    status,
+    archive = false,
+    page = 1,
+    limit = 10,
+  } = payload.query;
+
+  if (!(leave_type_uuid || manager_uuid || user_uuid))
+    throw new BadRequestError("Organization UUID not found");
+  return leaveRequestRepository.getFilteredLeaveRequests(
+    {
+      user_uuid,
+      leave_type_uuid,
+      manager_uuid,
+      organization_uuid,
+      date,
+      date_range,
+      department_uuid,
+      status,
+    },
+    { archive, page, limit }
+  );
+};
+
+exports.createLeaveRequest = async (payload) => {
+  const leaveType = await leaveTypeRepository.findOne({
+    leave_type_uuid: payload.body.leave_type_uuid,
+  });
+  const leaveBalance = await leaveBalanceRepository.getLeaveBalanceByUUIDS(
+    payload.body.user_uuid,
+    payload.body.leave_type_uuid
+  );
+
+  if (!leaveBalance)
+    throw new NotFoundError(
+      "Leave balance not found.",
+      "User do not have any leave balance alloted from this type."
+    );
+
+  let leaveDuration = await leaveRequestRepository.model.calculateLeaveDuration(
+    payload.body
+  );
+  if (
+    leaveType.max_consecutive_days &&
+    leaveDuration > leaveType.max_consecutive_days
+  ) {
+    throw new BadRequestError(
+      "Leave duration exceeds maximum consecutive days allowed.",
+      `The maximum allowed consecutive days for this leave type is ${leaveType.max_consecutive_days}.`
+    );
+  }
+
+  payload.body.leave_duration = leaveDuration;
+
+  return leaveRequestRepository.createLeaveRequest(payload.body);
+};
+
+exports.getLeaveRequestByUUID = async (payload) => {
+  const { leave_request_uuid } = payload.params;
+  return leaveRequestRepository.getLeaveRequestByUUID(leave_request_uuid);
+};
+
+exports.updateLeaveRequest = async (payload) => {
+  const { leave_request_uuid } = payload.params;
+  const transaction = await transactionRepository.startTransaction();
+  try {
+    const leaveRequest = await leaveRequestRepository.getLeaveRequestByUUID(
+      leave_request_uuid,
+      transaction
+    );
+    if (!leaveRequest)
+      throw new NotFoundError(
+        "Leave request not found.",
+        "Leave request with provided id not found."
+      );
+
+    if (!leaveRequest.isPending())
+      throw new BadRequestError(
+        "Invalid leave request status.",
+        "Leave request is not in pending status. Only pending leave requests can be updated."
+      );
+
+    const leaveBalance = await leaveBalanceRepository.getLeaveBalanceByUUIDS(
+      payload.body.user_uuid,
+      payload.body.leave_type_uuid,
+      transaction
+    );
+    if (!leaveBalance)
+      throw new NotFoundError(
+        "Leave balance not found.",
+        "User do not have any leave balance alloted from this type."
+      );
+    const leaveDuration =
+      await leaveRequestRepository.model.calculateLeaveDuration(payload.body);
+
+    if (leaveDuration > leaveBalance.balance)
+      throw new BadRequestError(
+        "Insufficient leave balance.",
+        "User do not have enough leave balance to apply for this leave request."
+      );
+
+    const leaveRequestRes = await leaveRequestRepository.updateLeaveRequestById(
+      leave_request_uuid,
+      payload.body,
+      transaction
+    );
+    await transactionRepository.commitTransaction(transaction);
+    return leaveRequestRes;
+  } catch (error) {
+    await transactionRepository.rollbackTransaction(transaction);
+    throw error;
+  }
+};
+
+exports.approveLeaveRequest = async (payload) => {
+  const { leave_request_uuid } = payload.params;
+  const { manager_uuid, remark } = payload.body;
+
+  if (!manager_uuid)
+    throw new BadRequestError(
+      "Invalid manager uuid.",
+      "Manager uuid is required."
+    );
+  if (!isValidUUID(leave_request_uuid))
+    throw new BadRequestError(
+      "Invalid leave request uuid.",
+      "Leave request uuid is not a valid uuid string."
+    );
+
+  const transaction = await transactionRepository.startTransaction();
+  try {
+    const leaveRequest = await leaveRequestRepository.getLeaveRequestByUUID(
+      leave_request_uuid,
+      transaction
+    );
+    if (!leaveRequest)
+      throw new NotFoundError(
+        "Leave request not found.",
+        "Leave request with provided id not found."
+      );
+
+    const manager = await userRepository.findOne(
+      { user_id: manager_uuid },
+      [],
+      undefined,
+      undefined
+    );
+    if (!manager)
+      throw new BadRequestError(
+        "Invalid manager.",
+        "User is not a manager of this leave request."
+      );
+
+    await leaveRequest.approve(manager.user);
+    const response = await leaveRequest.save({ transaction });
+
+    await leaveRequest.leave_balance.deductBalanceBy(
+      leaveRequest.leave_duration
+    );
+    await leaveRequest.leave_balance.save({ transaction });
+
+    await transactionRepository.commitTransaction(transaction);
+    return response;
+  } catch (error) {
+    await transactionRepository.rollbackTransaction(transaction);
+    throw error;
+  }
+};
+
+exports.recommendLeaveRequest = async (payload) => {
+  const { leave_request_uuid } = payload.params;
+  const { manager_uuid, remark } = payload.body;
+
+  if (!manager_uuid)
+    throw new BadRequestError(
+      "Invalid manager uuid.",
+      "Manager uuid is required."
+    );
+  if (!isValidUUID(leave_request_uuid))
+    throw new BadRequestError(
+      "Invalid leave request uuid.",
+      "Leave request uuid is not a valid uuid string."
+    );
+
+  const transaction = await transactionRepository.startTransaction();
+
+  try {
+    const leaveRequest = await leaveRequestRepository.getLeaveRequestByUUID(
+      leave_request_uuid
+    );
+    if (!leaveRequest)
+      throw new NotFoundError(
+        "Leave request not found.",
+        "Leave request with provided id not found."
+      );
+
+    const manager = leaveRequest.managers.find(
+      (manager) => manager.user.user_id === manager_uuid
+    );
+    if (!manager)
+      throw new BadRequestError(
+        "Invalid manager.",
+        "User is not a manager of this leave request."
+      );
+    manager.setRemark(remark);
+    await manager.save({ transaction });
+
+    leaveRequest.recommend(manager.user);
+    await leaveRequest.save({ transaction });
+    await transactionRepository.commitTransaction(transaction);
+    return leaveRequest;
+  } catch (error) {
+    await transactionRepository.rollbackTransaction(transaction);
+    throw error;
+  }
+};
+
+exports.rejectLeaveRequest = async (payload) => {
+  const { leave_request_uuid } = payload.params;
+  const { manager_uuid, remark } = payload.body;
+
+  if (!manager_uuid)
+    throw new BadRequestError(
+      "Invalid manager uuid.",
+      "Manager uuid is required."
+    );
+  if (!isValidUUID(leave_request_uuid))
+    throw new BadRequestError(
+      "Invalid leave request uuid.",
+      "Leave request uuid is not a valid uuid string."
+    );
+
+  const transaction = await transactionRepository.startTransaction();
+  try {
+    const leaveRequest = await leaveRequestRepository.getLeaveRequestByUUID(
+      leave_request_uuid
+    );
+    if (!leaveRequest)
+      throw new NotFoundError(
+        "Leave request not found.",
+        "Leave request with provided id not found."
+      );
+
+    const manager = leaveRequest.managers.find(
+      (manager) => manager.user.user_id === manager_uuid
+    );
+    if (!manager)
+      throw new BadRequestError(
+        "Invalid manager.",
+        "User is not a manager of this leave request."
+      );
+    manager.setRemark(remark);
+    await manager.save({ transaction });
+
+    leaveRequest.reject(manager.user);
+    await leaveRequest.save({ transaction });
+    await transactionRepository.commitTransaction(transaction);
+    return leaveRequest;
+  } catch (error) {
+    await transactionRepository.rollbackTransaction(transaction);
+    throw error;
+  }
+};
+
+exports.deleteLeaveRequest = async (payload) => {
+  const { leave_request_uuid } = payload.params;
+  const user = payload.user;
+
+  const leaveRequest = await leaveRequestRepository.getLeaveRequestByUUID(
+    leave_request_uuid
+  );
+  if (!leaveRequest)
+    throw new NotFoundError(
+      "Leave request not found.",
+      "Leave request with provided id not found."
+    );
+
+  leaveRequest.cancel(user);
+  return leaveRequest.save();
+};
