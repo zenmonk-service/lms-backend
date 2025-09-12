@@ -1,0 +1,25 @@
+const { Sequelize } = require("sequelize");
+const { Umzug, SequelizeStorage } = require("umzug");
+const { sequelize } = require("../models");
+
+exports.runSeeders = async (schema) => {
+  await sequelize.query(`CREATE SCHEMA IF NOT EXISTS "${schema}"`);
+  const seeder = new Umzug({
+    migrations: {
+      glob: "seeders/tenants/*.js",
+      resolve: ({ name, path }) => {
+        const seed = require(path);
+        return {
+          name,
+          up: async ({ context }) => seed.up(context, Sequelize, schema),
+          down: async ({ context }) => seed.down(context, Sequelize, schema),
+        };
+      },
+    },
+    context: sequelize.getQueryInterface(),
+    storage: new SequelizeStorage({ sequelize }),
+    logger: console,
+  });
+
+  await seeder.up();
+};

@@ -1,5 +1,5 @@
-// repositories/user-repository.js
-const { Op, where } = require("sequelize");
+
+const { Op, } = require("sequelize");
 const { getSchema } = require("../lib/schema");
 const db = require("../models");
 const { BaseRepository } = require("./base-repository");
@@ -18,7 +18,7 @@ class UserRepository extends BaseRepository {
         association: this.model.role,
         include: [
           {
-            association: db.role.role_permissions,
+            association: db.role.role_permission,
             include: [
               {
                 association: db.role_permission.permission,

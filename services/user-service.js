@@ -10,7 +10,8 @@ const {
 const { userRepository } = require("../repositories/user-repository");
 
 exports.createUserService = async (payload) => {
-  const organizationUuid  = payload.params.organization_uuid || payload.headers["org-uuid"];
+  const organizationUuid =
+    payload.params.organization_uuid || payload.headers["org-uuid"];
 
   try {
     const organization_id = await publicUserRepository.getLiteralFrom(
@@ -29,14 +30,15 @@ exports.createUserService = async (payload) => {
       password: payload.body.password,
       role: payload.body.role,
     });
-
-    await user.addOrganization();
+    
+    await user.addOrganization(organization_id);
 
     setSchema(organizationUuid);
 
     await userRepository.create(payload.body);
   } catch (error) {
     console.log(error);
+    throw error;
   }
 };
 
@@ -67,7 +69,8 @@ exports.getFilteredUsers = async (payload) => {
 };
 
 exports.listUserOrganizations = async (payload) => {
-  const { user_id } = payload.params ;
+  const { user_id } = payload.params;
+console.log('✌️user_id --->', user_id);
   try {
     const organizations = await organizationRepository.findAll({}, [
       {

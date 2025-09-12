@@ -1,9 +1,9 @@
 "use strict";
 
-const PermissionENUM  = require('../../models/common/permission-enum');
+const PermissionENUM = require("../../models/common/permission-enum");
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up(queryInterface, DataTypes) {
+  async up(queryInterface, DataTypes ,schema) {
     await queryInterface.createTable("permission", {
       id: {
         type: DataTypes.INTEGER,
@@ -32,7 +32,7 @@ module.exports = {
       },
       actions: {
         type: DataTypes.ARRAY(DataTypes.STRING),
-        allowNull: false
+        allowNull: false,
       },
       createdAt: {
         type: DataTypes.DATE,
@@ -50,10 +50,10 @@ module.exports = {
         type: DataTypes.DATE,
         field: "deleted_at",
       },
-    });
+    },{schema});
   },
 
-  async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable("permission");
+  async down(queryInterface, Sequelize, schema) {
+    await queryInterface.dropTable("permission", { schema });
   },
 };

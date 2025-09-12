@@ -1,0 +1,13 @@
+const router = require("express").Router();
+const { roleControllers } = require("../controllers");
+
+
+router.route("/")
+    .get(roleControllers.getFilteredRoles)
+    .post(roleControllers.createRole)
+
+router.route("/:role_uuid")
+    .get(roleControllers.getRoleById)
+    .put(roleControllers.updateRole)
+
+module.exports = router;

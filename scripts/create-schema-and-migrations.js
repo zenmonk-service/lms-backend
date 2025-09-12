@@ -1,9 +1,5 @@
 const { Umzug, SequelizeStorage } = require("umzug");
-const {
-  baseSequelize,
-  getSequelizeForSchema,
-} = require("../config/db-connection");
-const { DataTypes, Sequelize } = require("sequelize");
+const { Sequelize } = require("sequelize");
 const { sequelize } = require("../models");
 
 exports.createSchemaAndRunMigrations = async (schema) => {
