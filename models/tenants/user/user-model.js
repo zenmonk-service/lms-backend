@@ -2,8 +2,7 @@ const { Model } = require("sequelize");
 const { isValidUUID } = require("../../common/validator");
 
 module.exports = (sequelize, DataTypes) => {
-  class User extends Model {
-  }
+  class User extends Model {}
 
   User.init(
     {
@@ -60,22 +59,22 @@ module.exports = (sequelize, DataTypes) => {
           },
         },
       },
-      password: {
-        type: DataTypes.STRING,
+      role_id: {
+        type: DataTypes.INTEGER,
         allowNull: false,
-        validate: {
-          notEmpty: {
-            msg: "Password is required.",
-          },
-          notNull: {
-            msg: "Password is required.",
-          },
+        references: {
+          model: "role",
+          key: "id",
         },
       },
-      role: {
-        type: DataTypes.STRING,
-        allowNull: false
-      }
+      parent_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: "user",
+          key: "id",
+        },
+      },
     },
     {
       sequelize,

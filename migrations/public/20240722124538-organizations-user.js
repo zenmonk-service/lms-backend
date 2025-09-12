@@ -1,16 +1,15 @@
-// migrations/202309090003-create-organization-users.js
 "use strict";
 
 module.exports = {
-  async up(queryInterface, Sequelize) {
+  async up(queryInterface, DataTypes) {
     await queryInterface.createTable("organization_user", {
       id: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         primaryKey: true,
         autoIncrement: true,
       },
       organization_id: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         allowNull: false,
         references: {
           model: "organization",
@@ -19,14 +18,26 @@ module.exports = {
         onDelete: "CASCADE",
       },
       user_id: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         allowNull: false,
         references: {
           model: "user",
           key: "id",
         },
         onDelete: "CASCADE",
-      }
+      },
+        createdAt: {
+        type: DataTypes.DATE,
+        field: "created_at",
+        defaultValue: DataTypes.fn("now"),
+        allowNull: false,
+      },
+      updatedAt: {
+        type: DataTypes.DATE,
+        field: "updated_at",
+        defaultValue: DataTypes.fn("now"),
+        allowNull: false,
+      },
     });
 
     await queryInterface.addConstraint("organization_user", {

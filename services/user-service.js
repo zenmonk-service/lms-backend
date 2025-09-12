@@ -1,8 +1,5 @@
 const { setSchema } = require("../lib/schema");
-const {
-  NotFoundError,
-  UnauthorizedError,
-} = require("../middleware/error");
+const { NotFoundError, UnauthorizedError } = require("../middleware/error");
 const db = require("../models");
 const {
   organizationRepository,
@@ -13,18 +10,18 @@ const {
 const { userRepository } = require("../repositories/user-repository");
 
 exports.createUserService = async (payload) => {
-  const { organization_uuid } = payload.body;
+  const organizationUuid =
+    payload.params.organization_uuid || payload.headers["org-uuid"];
 
   try {
-    const organization = await organizationRepository.findOne(
-      { uuid: organization_uuid },
-      [],
-      true,
-      ["id"]
+    const organization_id = await publicUserRepository.getLiteralFrom(
+      "organization",
+      organizationUuid,
+      "uuid"
     );
 
-    if (!organization) {
-      throw new Error(`Organization with uuid ${organization_uuid} not found`);
+    if (!organization_id) {
+      throw new Error(`Organization with uuid ${organizationUuid} not found`);
     }
 
     const user = await publicUserRepository.create({
@@ -33,14 +30,15 @@ exports.createUserService = async (payload) => {
       password: payload.body.password,
       role: payload.body.role,
     });
+    
+    await user.addOrganization(organization_id);
 
-    await user.addOrganization(organization.id);
-
-    setSchema(payload.headers["schema-name"]);
+    setSchema(organizationUuid);
 
     await userRepository.create(payload.body);
   } catch (error) {
     console.log(error);
+    throw error;
   }
 };
 
@@ -72,6 +70,7 @@ exports.getFilteredUsers = async (payload) => {
 
 exports.listUserOrganizations = async (payload) => {
   const { user_id } = payload.params;
+console.log('✌️user_id --->', user_id);
   try {
     const organizations = await organizationRepository.findAll({}, [
       {

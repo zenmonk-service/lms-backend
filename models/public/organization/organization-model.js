@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
         }
 
         getOrganizationSchemaName() {
-            return `organization_${this.uuid}`
+            return `org_${this.uuid}`
         }
     }
 

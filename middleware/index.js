@@ -3,4 +3,5 @@ module.exports = {
     errorMiddleware: require('./error-middleware'),
     error: require('./error'),
     multerMiddleware: require('./multer-middleware'),
+    changeSchema :  require("./change-schema-middleware")
 }

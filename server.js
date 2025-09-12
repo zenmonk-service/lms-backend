@@ -17,25 +17,25 @@ app.use(cors());
 require("./config/db-connection").checkConnection();
 
 
-// app.use(require("./middleware/auth-middleware").authenticate);
+app.use(require("./middleware/change-schema-middleware").changeSchema);
 
 // Routes declaration
 app.use("/", require("./routes"));
 
-// app.use((req, res, next) => {
-//     next(new NotFoundError("Unable to find the requested resource!", "Route not Found."));
-// });
+app.use((req, res, next) => {
+    next(new NotFoundError("Unable to find the requested resource!", "Route not Found."));
+});
 
 // // Error handling middleware
 app.use(require("./middleware/error-middleware").errorMiddleware);
 
-// process.on("uncaughtException", function (err) {
-//     console.error("Uncaught exception:", err);
-// });
+process.on("uncaughtException", function (err) {
+    console.error("Uncaught exception:", err);
+});
 
-// process.on("unhandledRejection", (reason, p) => {
-//     console.error("Unhandled rejection at:", p, "reason:", reason);
-// });
+process.on("unhandledRejection", (reason, p) => {
+    console.error("Unhandled rejection at:", p, "reason:", reason);
+});
 
 const NODE_ENV = process.env.NODE_ENV;
 
