@@ -24,7 +24,6 @@ exports.getFilteredRoles = async (payload) => {
 };
 
 exports.createRole = async (payload) => {
-    
     return roleRepository.createRole(payload.body);
 };
 

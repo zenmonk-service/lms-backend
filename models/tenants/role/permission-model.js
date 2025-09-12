@@ -4,12 +4,15 @@ const PermissionENUM = require("../../common/permission-enum");
 
 module.exports = (sequelize, DataTypes) => {
   class Permission extends Model {
-    static permissions;
+    static role_permissions;
+
     static associate(models) {
-      this.permissions = Permission.belongsToMany(models.role, {
-        through: "role_permission",
+      this.role_permissions = Permission.hasMany(models.role_permission, {
+        foreignKey: "id",
+        as: "role_permissions",
       });
     }
+
     toJSON() {
       return { ...this.get(), id: undefined };
     }

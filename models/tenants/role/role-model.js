@@ -3,13 +3,12 @@ const { Status } = require("../../common/status-enum");
 
 module.exports = (sequelize, DataTypes) => {
   class Role extends Model {
-    static roles;
+    static role_permissions;
 
     static associate(models) {
-      this.roles = Role.belongsToMany(models.permission, {
-        through: "role_permission",
-      });
+      this.role_permissions = Role.hasMany(models.role_permission, {foreignKey: 'id', as: 'role_permissions'})
     }
+   
     toJSON() {
       return {
         ...this.get(),
