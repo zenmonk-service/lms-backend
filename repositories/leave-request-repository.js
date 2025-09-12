@@ -9,6 +9,49 @@ class LeaveRequestRepository extends BaseRepository {
     });
   }
 
+      async getFilteredLeaveRequests({ user_uuid, leave_type_uuid, manager_uuid, date, date_range, status }, { archive, page: pageOption, limit: limitOption }) {
+        let criteria = {};
+        let managerCriteria = {};
+        let leaveTypeCriteria = {};
+        let userCriteria = {};
+        let paranoid = true;
+        const { offset, limit, page } = new Paginator(pageOption, limitOption);
+
+        if (status) criteria.status = { [Op.eq]: status };
+        if (date) criteria.start_date = { [Op.eq]: date };
+        if (date_range) criteria.start_date = { [Op.between]: date_range };
+        if (leave_type_uuid) leaveTypeCriteria.uuid = { [Op.eq]: leave_type_uuid };
+        if (manager_uuid) managerCriteria.user_id = { [Op.eq]: manager_uuid };
+        if (user_uuid) userCriteria.user_id = { [Op.eq]: user_uuid };
+        if (archive) paranoid = false;
+
+        const include = [
+            {
+                association: this.model.user,
+                where: userCriteria,
+            },
+            {
+                association: this.model.leave_type,
+                where: leaveTypeCriteria,
+                attributes: ['name', "uuid"]
+            },
+            {
+                association: this.model.managers,
+                include: [
+                    {
+                        association: db.leave_request_manager.user,
+                        where: managerCriteria,
+                    },
+                ]
+            }
+        ]
+        const response = await this.findAndCountAll(criteria, include, offset, limit, [['updated_at', "DESC"]], paranoid);
+        response.current_page = page + 1;
+        response.per_page = limit;
+        response.total = await this.count(criteria, { paranoid });
+        return response;
+    }
+
       async getLeaveRequestByUUID(leaveRequestUUID, transaction) {
         let criteria = { uuid: { [Op.eq]: leaveRequestUUID } }
         const include = [

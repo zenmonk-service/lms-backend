@@ -75,7 +75,7 @@ module.exports = {
         type: DataTypes.JSONB,
         allowNull: true,
       },
-      accural: {
+      accrual: {
         type: DataTypes.JSONB,
         allowNull: true,
       },

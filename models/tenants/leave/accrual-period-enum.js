@@ -1,6 +1,6 @@
-const { ENUM } = require("../common/enum");
+const { ENUM } = require("../../common/enum");
 
-class AccuralPeriod extends ENUM {
+class AccrualPeriod extends ENUM {
     static ENUM = {
         MONTHLY: "monthly",
         QUARTERLY: "quarterly",
@@ -9,4 +9,4 @@ class AccuralPeriod extends ENUM {
     };
 }
 
-exports.AccuralPeriod = AccuralPeriod;
+exports.AccrualPeriod = AccrualPeriod;

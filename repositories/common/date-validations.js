@@ -1,5 +1,5 @@
-const { AccuralApplicableOn } = require("../../models/leave/accural-applicable-on-enum");
-const { AccuralPeriod } = require("../../models/leave/accural-period-enum");
+const { AccrualApplicableOn } = require("../../models/leave/accrual-applicable-on-enum");
+const { AccrualPeriod } = require("../../models/leave/accrual-period-enum");
 
 exports.isEndOfMonth = () => {
     const today = new Date();
@@ -28,44 +28,44 @@ exports.isAccrualPeriodEnded = (joinDate, accrualPeriod, accrualApplicableOn) =>
         const month = joinDateObj.getMonth();
 
         switch (accrualPeriod) {
-            case AccuralPeriod.ENUM.MONTHLY:
-                if (accrualApplicableOn === AccuralApplicableOn.ENUM.DATE_OF_JOINING) {
+            case AccrualPeriod.ENUM.MONTHLY:
+                if (accrualApplicableOn === AccrualApplicableOn.ENUM.DATE_OF_JOINING) {
                     return new Date(year, month, joinDateObj.getDate());
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.START) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.START) {
                     return new Date(year, month, 1);
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.END) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.END) {
                     return new Date(year, month + 1, 0);
                 }
                 break;
-            case AccuralPeriod.ENUM.QUARTERLY:
+            case AccrualPeriod.ENUM.QUARTERLY:
                 const quarter = Math.floor(month / 3);
                 const quarterStartMonth = quarter * 3;
-                if (accrualApplicableOn === AccuralApplicableOn.ENUM.DATE_OF_JOINING) {
+                if (accrualApplicableOn === AccrualApplicableOn.ENUM.DATE_OF_JOINING) {
                     return new Date(year, quarterStartMonth, joinDateObj.getDate());
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.START) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.START) {
                     return new Date(year, quarterStartMonth, 1);
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.END) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.END) {
                     return new Date(year, quarterStartMonth + 3, 0);
                 }
                 break;
-            case AccuralPeriod.ENUM.HALF_YEARLY:
+            case AccrualPeriod.ENUM.HALF_YEARLY:
                 const halfYear = Math.floor(month / 6);
                 const halfYearStartMonth = halfYear * 6;
-                if (accrualApplicableOn === AccuralApplicableOn.ENUM.DATE_OF_JOINING) {
+                if (accrualApplicableOn === AccrualApplicableOn.ENUM.DATE_OF_JOINING) {
                     return new Date(year, halfYearStartMonth, joinDateObj.getDate());
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.START) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.START) {
                     return new Date(year, halfYearStartMonth, 1);
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.END) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.END) {
                     return new Date(year, halfYearStartMonth + 3, 0);
                 }
-            case AccuralPeriod.ENUM.HALF_YEARLY:
+            case AccrualPeriod.ENUM.HALF_YEARLY:
                 const annually = Math.floor(month / 6);
                 const annuallyStartMonth = halfYear * 6;
-                if (accrualApplicableOn === AccuralApplicableOn.ENUM.DATE_OF_JOINING) {
+                if (accrualApplicableOn === AccrualApplicableOn.ENUM.DATE_OF_JOINING) {
                     return new Date(year + 1, annuallyStartMonth, joinDateObj.getDate());
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.START) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.START) {
                     return new Date(year + 1, annuallyStartMonth, 1);
-                } else if (accrualApplicableOn === AccuralApplicableOn.ENUM.END) {
+                } else if (accrualApplicableOn === AccrualApplicableOn.ENUM.END) {
                     return new Date(year + 1, annuallyStartMonth + 3, 0);
                 }
             default:
@@ -77,16 +77,16 @@ exports.isAccrualPeriodEnded = (joinDate, accrualPeriod, accrualApplicableOn) =>
 
     let endOfPeriod;
     switch (accrualPeriod) {
-        case AccuralPeriod.ENUM.MONTHLY:
+        case AccrualPeriod.ENUM.MONTHLY:
             endOfPeriod = new Date(startOfPeriod.getFullYear(), startOfPeriod.getMonth() + 1, 0);
             break;
-        case AccuralPeriod.ENUM.QUARTERLY:
+        case AccrualPeriod.ENUM.QUARTERLY:
             endOfPeriod = new Date(startOfPeriod.getFullYear(), startOfPeriod.getMonth() + 3, 0);
             break;
-        case AccuralPeriod.ENUM.HALF_YEARLY:
+        case AccrualPeriod.ENUM.HALF_YEARLY:
             endOfPeriod = new Date(startOfPeriod.getFullYear(), startOfPeriod.getMonth() + 6, 0);
             break;
-        case AccuralPeriod.ENUM.YEARLY:
+        case AccrualPeriod.ENUM.YEARLY:
             endOfPeriod = new Date(startOfPeriod.getFullYear() + 1, startOfPeriod.getMonth(), 0);
             break;
         default:

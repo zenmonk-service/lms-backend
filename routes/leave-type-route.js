@@ -1,8 +1,5 @@
 const router = require("express").Router();
-const {
-  leaveTypeControllers,
-} = require("../controllers");
-
+const { leaveTypeControllers } = require("../controllers");
 
 router
   .route("/leave-types")
@@ -13,3 +10,5 @@ router
   .route("/:leave_type_uuid")
   .get(leaveTypeControllers.getLeaveTypeById)
   .put(leaveTypeControllers.updateLeaveTypeById);
+
+module.exports = router;

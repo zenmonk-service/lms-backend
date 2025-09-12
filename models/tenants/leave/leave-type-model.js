@@ -1,7 +1,7 @@
 const { Model } = require("sequelize");
-const { isValidUUID } = require("../common/validator");
-const { cleanObject } = require("../common/clean-object");
-const { AccuralPeriod } = require("./accural-period-enum");
+const { isValidUUID } = require("../../common/validator");
+const { cleanObject } = require("../../common/clean-object");
+const { AccrualPeriod } = require("./accrual-period-enum");
 
 module.exports = (sequelize, DataTypes) => {
   class LeaveType extends Model {
@@ -23,12 +23,12 @@ module.exports = (sequelize, DataTypes) => {
       return this.getDataValue("applicable_for");
     }
 
-    getAccural() {
-      return this.getDataValue("accural");
+    getAccrual() {
+      return this.getDataValue("accrual");
     }
 
     getLeaveCount() {
-      return this.getAccural().leave_count;
+      return this.getAccrual().leave_count;
     }
 
     toJSON() {
@@ -163,40 +163,40 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
         defaultValue: false,
       },
-      accural: {
+      accrual: {
         type: DataTypes.JSONB,
         allowNull: true,
         set(value) {
           if (!value) return;
           if (typeof value !== "object" || Array.isArray(value))
-            throw new Error("Accural should be a object.");
+            throw new Error("Accrual should be a object.");
           this.setDataValue(
-            "accural",
+            "accrual",
             cleanObject(value, ["period", "applicable_on", "leave_count"])
           );
         },
         validate: {
-          validateAccural(value) {
+          validateAccrual(value) {
             if (!value) return;
 
-            if (!value.period) throw new Error("Accural period is required.");
-            else if (!AccuralPeriod.isValidValue(value.period))
+            if (!value.period) throw new Error("Accrual period is required.");
+            else if (!AccrualPeriod.isValidValue(value.period))
               throw new Error(
-                `Accural period must be one of: ${AccuralPeriod.getValues().join(
+                `Accrual period must be one of: ${AccrualPeriod.getValues().join(
                   ", "
                 )}.`
               );
 
             if (!value.applicable_on)
-              throw new Error("Accural applicable on is required.");
+              throw new Error("Accrual applicable on is required.");
 
             if (!value.leave_count)
-              throw new Error("Accural leave count is required.");
+              throw new Error("Accrual leave count is required.");
             else if (typeof value.leave_count !== "number")
-              throw new Error("Accural leave count should be a number.");
+              throw new Error("Accrual leave count should be a number.");
             else if (value.leave_count <= 0)
               throw new Error(
-                "Accural leave count should be gretaer than zero."
+                "Accrual leave count should be gretaer than zero."
               );
           },
         },

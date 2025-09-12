@@ -1,33 +1,22 @@
-const { Op } = require("sequelize");
 const { NotFoundError, BadRequestError } = require("../middleware/error");
-const {
-  AttendanceStatus,
-} = require("../models/attendance/attendance-status-enum");
 const { isValidDate, isValidUUID } = require("../models/common/validator");
 const {
   LeaveRequestStatus,
-} = require("../models/leave/leave-request-status-enum");
-const { LeaveRequestType } = require("../models/leave/leave-request-type-enum");
-const {
-  attendanceRepository,
-} = require("../repositories/attendance-repository");
+} = require("../models/tenants/leave/leave-request-status-enum");
 const {
   leaveBalanceRepository,
 } = require("../repositories/leave-balance-repository");
-const {
-  leaveRequestManagerRepository,
-} = require("../repositories/leave-request-manager-repository");
 
 const {
   leaveTypeRepository,
 } = require("../repositories/leave-type-repository");
 const {
-  transactionRepository,
-} = require("../repositories/transaction-repository");
-const { userRepository } = require("../repositories/user-repository");
-const {
   leaveRequestRepository,
 } = require("../repositories/leave-request-repository");
+const {
+  leaveRequestManagerRepository,
+} = require("../repositories/leave-request-manager-repository");
+const { transactionRepository } = require("../repositories/transaction-repository");
 
 exports.validatingQueryParameters = async (payload) => {
   let {
@@ -126,17 +115,13 @@ exports.getFilteredLeaveRequests = async (payload) => {
     limit = 10,
   } = payload.query;
 
-  if (!(leave_type_uuid || manager_uuid || user_uuid))
-    throw new BadRequestError("Organization UUID not found");
   return leaveRequestRepository.getFilteredLeaveRequests(
     {
       user_uuid,
       leave_type_uuid,
       manager_uuid,
-      organization_uuid,
       date,
       date_range,
-      department_uuid,
       status,
     },
     { archive, page, limit }
@@ -172,6 +157,24 @@ exports.createLeaveRequest = async (payload) => {
   }
 
   payload.body.leave_duration = leaveDuration;
+
+  if (!payload.body.managers || payload.body.managers?.length === 0)
+    throw new BadRequestError(
+      "No managers found.",
+      "Please provide at least one manager to approve this leave request."
+    );
+  if (payload.body.managers?.some((manager) => !isValidUUID(manager)))
+    throw new BadRequestError(
+      "Invalid manager uuid.",
+      "Manager uuid is not a valid uuid string."
+    );
+  if (
+    payload.body.managers?.find((manager) => manager === payload.body.user_uuid)
+  )
+    throw new BadRequestError(
+      "Invalid manager.",
+      "User cannot be a manager of his/her own leave request."
+    );
 
   return leaveRequestRepository.createLeaveRequest(payload.body);
 };
@@ -220,13 +223,53 @@ exports.updateLeaveRequest = async (payload) => {
         "User do not have enough leave balance to apply for this leave request."
       );
 
-    const leaveRequestRes = await leaveRequestRepository.updateLeaveRequestById(
+    if (!payload.body.managers || payload.body.managers?.length === 0)
+      throw new BadRequestError(
+        "No managers found.",
+        "Please provide at least one manager to approve this leave request."
+      );
+    if (payload.body.managers?.some((manager) => !isValidUUID(manager)))
+      throw new BadRequestError(
+        "Invalid manager uuid.",
+        "Manager uuid is not a valid uuid string."
+      );
+
+    if (
+      payload.body.managers?.find(
+        (manager) => manager === payload.body.user_uuid
+      )
+    )
+      throw new BadRequestError(
+        "Invalid manager.",
+        "User cannot be a manager of his/her own leave request."
+      );
+    leaveRequest.managers.forEach((manager) => {
+      if (!payload.body?.managers?.includes(manager.user.user_id))
+        manager.destroy({ transaction });
+    });
+
+    const leaveRequestManagers = payload.body.managers.map((uuid) => {
+      return {
+        leave_request_id: leaveRequest.id,
+        user_id: leaveRequestManagerRepository.getLiteralFrom(
+          "user",
+          uuid,
+          "user_id"
+        ),
+      };
+    });
+
+    await leaveRequestManagerRepository.bulkCreate(leaveRequestManagers, {
+      ...options,
+      ignoreDuplicates: true,
+    });
+
+    await leaveRequestRepository.updateLeaveRequestById(
       leave_request_uuid,
       payload.body,
       transaction
     );
     await transactionRepository.commitTransaction(transaction);
-    return leaveRequestRes;
   } catch (error) {
     await transactionRepository.rollbackTransaction(transaction);
     throw error;
@@ -260,17 +303,16 @@ exports.approveLeaveRequest = async (payload) => {
         "Leave request with provided id not found."
       );
 
-    const manager = await userRepository.findOne(
-      { user_id: manager_uuid },
-      [],
-      undefined,
-      undefined
+    const manager = leaveRequest.managers.find(
+      (manager) => manager.user.user_id === manager_uuid
     );
     if (!manager)
       throw new BadRequestError(
         "Invalid manager.",
         "User is not a manager of this leave request."
       );
+    manager.setRemark(remark);
+    await manager.save({ transaction });
 
     await leaveRequest.approve(manager.user);
     const response = await leaveRequest.save({ transaction });

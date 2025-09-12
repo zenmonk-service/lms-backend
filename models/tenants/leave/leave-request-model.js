@@ -1,22 +1,20 @@
 
 const { Model } = require("sequelize");
-const { isValidUUID, isValidDate } = require("../common/validator");
-const { ForbiddenError, ConflictError, BadRequestError } = require("../../middleware/error");
+const { ForbiddenError, ConflictError, BadRequestError } = require("../../../middleware/error");
 const { LeaveRequestStatus } = require("./leave-request-status-enum");
 const { LeaveRequestType } = require("./leave-request-type-enum");
 const { LeaveRange } = require("./leave-range-enum");
+const { isValidUUID, isValidDate } = require("../../common/validator");
 
 module.exports = (sequelize, DataTypes) => {
 
     class LeaveRequest extends Model {
         static user
-        static leave_attachments
         static leave_type
         static managers
 
         static associate(models) {
             this.user = LeaveRequest.belongsTo(models.user, { foreignKey: 'user_id', as: 'user' })
-            this.leave_attachments = LeaveRequest.hasMany(models.leave_attachment, { foreignKey: 'leave_request_id', as: 'leave_attachments' })
             this.leave_type = LeaveRequest.belongsTo(models.leave_type, { foreignKey: 'leave_type_id', as: 'leave_type' })
             this.managers = LeaveRequest.hasMany(models.leave_request_manager, { foreignKey: 'leave_request_id', as: 'managers' })
         }
@@ -78,7 +76,6 @@ module.exports = (sequelize, DataTypes) => {
             if (this.user.user_id !== user.user_id) throw new ForbiddenError({ message: "You are not authorized to perform this action." })
             this.setDataValue("status", LeaveRequestStatus.ENUM.CANCELLED)
         }
-
         toJSON() {
             return {
                 ...this.get(),
