@@ -2,7 +2,7 @@ const router = require("express").Router();
 const { leaveTypeControllers } = require("../controllers");
 
 router
-  .route("/leave-types")
+  .route("/")
   .get(leaveTypeControllers.getFilteredLeaveTypes)
   .post(leaveTypeControllers.createLeaveType);
 

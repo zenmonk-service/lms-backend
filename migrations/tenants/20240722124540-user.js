@@ -29,7 +29,7 @@ module.exports = {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: "role",
+            model: { tableName: "role", schema },
             key: "id",
           },
         },
@@ -37,7 +37,7 @@ module.exports = {
           type: DataTypes.INTEGER,
           allowNull: true,
           references: {
-            model: "user",
+            model: { tableName: "user", schema },
             key: "id",
           },
         },

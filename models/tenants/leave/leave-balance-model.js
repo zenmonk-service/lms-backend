@@ -115,14 +115,7 @@ module.exports = (sequelize, DataTypes) => {
           unique: true,
           fields: ["user_id", "leave_type_id", "period"],
         },
-      ],
-      hooks: {
-        beforeCreate: (leaveBalance) => {
-          const sla = leaveBalance.special_leave_allowance || 0;
-          leaveBalance.balance =
-            parseFloat(leaveBalance.leaves_allocated) + parseFloat(sla);
-        },
-      },
+      ]
     }
   );
 

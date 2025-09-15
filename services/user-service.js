@@ -30,7 +30,7 @@ exports.createUserService = async (payload) => {
       password: payload.body.password,
       role: payload.body.role,
     });
-    
+
     await user.addOrganization(organization_id);
 
     setSchema(organizationUuid);
@@ -70,7 +70,6 @@ exports.getFilteredUsers = async (payload) => {
 
 exports.listUserOrganizations = async (payload) => {
   const { user_id } = payload.params;
-console.log('✌️user_id --->', user_id);
   try {
     const organizations = await organizationRepository.findAll({}, [
       {

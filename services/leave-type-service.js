@@ -1,6 +1,4 @@
 const { Op } = require("sequelize");
-const { NotFoundError, BadRequestError } = require("../middleware/error");
-const { isValidUUID } = require("../models/common/validator");
 const {
   leaveTypeRepository,
 } = require("../repositories/leave-type-repository");
@@ -14,29 +12,11 @@ const { userRepository } = require("../repositories/user-repository");
 const {
   leaveBalanceRepository,
 } = require("../repositories/leave-balance-repository");
+const { validatingQueryParameters } = require("../lib/validate-query-parameters");
 
-exports.validatingQueryParameters = async (payload) => {
-  let { order, order_column } = payload.query;
-
-  // Validate and adjust order parameter
-  if (
-    order &&
-    !(order.toLowerCase() === "asc" || order.toLowerCase() === "desc")
-  )
-    payload.query.order = "DESC";
-  else payload.query.order = order?.toUpperCase() || "DESC";
-
-  // Validate and adjust order_column parameter against available columns
-  const columns = await leaveTypeRepository.allColumnsName();
-  if ((order_column && !columns[order_column]) || !order_column) {
-    payload.query.order_column = "updated_at";
-  }
-
-  return payload;
-};
 
 exports.getFilteredLeaveTypes = async (payload) => {
-  payload = await this.validatingQueryParameters(payload);
+  payload = await validatingQueryParameters(payload);
   let { code, page = 1, limit = 10, order, order_column } = payload.query;
 
   return leaveTypeRepository.getFilteredLeaveTypes(
@@ -49,9 +29,9 @@ exports.createLeaveType = async (payload) => {
   const leaveTypePayload = payload.body;
   const transaction = await transactionRepository.startTransaction();
   try {
-    const leaveType = await leaveTypeRepository.createLeaveType(
+    const leaveType = await leaveTypeRepository.create(
       leaveTypePayload,
-      transaction
+      {transaction}
     );
 
     const applicableFor = leaveType.getApplicableFor();

@@ -59,7 +59,7 @@ module.exports = {
     );
   },
 
-  async down(queryInterface, Sequelize) {
+  async down(queryInterface, Sequelize, schema) {
     await queryInterface.dropTable("role", schema);
   },
 };

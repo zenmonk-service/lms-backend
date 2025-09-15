@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up(queryInterface, DataTypes) {
+  async up(queryInterface, DataTypes, schema) {
     await queryInterface.createTable(
       "leave_balance",
       {
@@ -16,11 +16,19 @@ module.exports = {
           type: DataTypes.INTEGER,
           allowNull: false,
           unique: "unique_index",
+          references: {
+            model: { tableName: "user", schema },
+            key: "id",
+          },
         },
         leave_type_id: {
           type: DataTypes.INTEGER,
           allowNull: false,
           unique: "unique_index",
+          references: {
+            model: { tableName: "leave_type", schema },
+            key: "id",
+          },
         },
         leaves_allocated: {
           type: DataTypes.INTEGER,
@@ -28,25 +36,6 @@ module.exports = {
         },
         balance: {
           type: DataTypes.DECIMAL(10, 2),
-          allowNull: false,
-        },
-        special_leave_allowance: {
-          type: DataTypes.INTEGER,
-          allowNull: true,
-        },
-        period: {
-          type: DataTypes.STRING(7), 
-          allowNull: false,
-          unique: "unique_index",
-        },
-        is_sandwich_taken: {
-          type: DataTypes.BOOLEAN,
-          defaultValue :false,
-          allowNull: false,
-        },
-        is_clubbing_taken: {
-          type: DataTypes.BOOLEAN,
-          defaultValue :false,
           allowNull: false,
         },
         createdAt: {
@@ -66,17 +55,11 @@ module.exports = {
           field: "deleted_at",
         },
       },
-      {
-        uniqueKeys: {
-          unique_index: {
-            fields: ["user_id", "leave_type_id", "period"],
-          },
-        },
-      }
+      { schema }
     );
   },
 
-  async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable("leave_balance");
+  async down(queryInterface, Sequelize, schema) {
+    await queryInterface.dropTable("leave_balance", schema);
   },
 };

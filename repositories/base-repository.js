@@ -68,7 +68,6 @@ exports.BaseRepository = class BaseRepository {
    * @param {object} options - If you really want to let the query restrict the model data.
    */
   async create(payload, options) {
-    console.log("payload: ", payload);
     return this.model.create(payload, options);
   }
 

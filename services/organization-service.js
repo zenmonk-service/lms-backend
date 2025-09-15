@@ -8,6 +8,7 @@ const {
   validatingQueryParameters,
 } = require("../lib/validate-query-parameters");
 const { Paginator } = require("../repositories/common/pagination");
+const { runSeeders } = require("../scripts/run-seeders");
 
 exports.getFilteredOrganizations = async (payload) => {
   payload = await validatingQueryParameters(payload);
@@ -41,14 +42,14 @@ exports.getFilteredOrganizations = async (payload) => {
 };
 
 exports.createOrganization = async (payload) => {
-const { createSchemaAndRunMigrations } = require("../scripts/create-schema-and-migrations");
-const { organizationRepository } = require("../repositories/organization-repository");
-const { runSeeders } = require("../scripts/run-seeders");
-
-exports.CreateOrganizationService = async (payload) => {
+  try{
   const organization = await organizationRepository.create(payload);
   const schemaName = organization.getOrganizationSchemaName();
 
   await createSchemaAndRunMigrations(schemaName);
   await runSeeders(schemaName);
+  }catch(err) {
+    throw new Error(err);
+  }
+
 };
