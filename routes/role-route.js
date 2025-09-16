@@ -10,6 +10,7 @@ router
   .route("/:role_uuid")
   .get(roleControllers.getRoleById)
   .put(roleControllers.updateRole);
+
 router.put(
   "/:role_uuid/permissions",
   roleControllers.updateRolePermissions

@@ -9,10 +9,6 @@ class PermissionRepository extends BaseRepository {
       modelFactory: () => db.tenants.permission.schema(getSchema()),
     });
   }
-
-  async getAllPermissions() {
-    return this.findAll();
-  }
 }
 
 module.exports = {
