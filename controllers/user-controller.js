@@ -3,7 +3,7 @@ const { userService, leaveRequestService } = require("../services");
 
 exports.createUser = async (req, res, next) => {
     try {
-        await userService.createUserService(req);
+        await userService.createUser(req);
         res.status(HTTP_STATUS_CODE.ENUM.CREATED).json({ message: "User created successfully." });
     } catch (error) {
         next(error);
@@ -36,6 +36,7 @@ exports.listUserOrganizations = async (req, res, next) => {
 exports.verifyUser = async (req, res, next) => {
     try {
         const response = await userService.verifyUser(req);
+        console.log('response: ', response);
         res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
     } catch (err) {
         next(err);

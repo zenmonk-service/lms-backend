@@ -18,7 +18,6 @@ require("./config/db-connection").checkConnection();
 
 
 app.use(require("./middleware/change-schema-middleware").changeSchema);
-// this has to not call with all the apis change it after 
 
 
 // Routes declaration

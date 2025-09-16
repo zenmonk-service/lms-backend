@@ -5,10 +5,12 @@ const { organizationRepository } = require("../repositories/organization-reposit
 const { publicUserRepository } = require("../repositories/public-user-repository");
 const { userRepository } = require("../repositories/user-repository");
 
-exports.createUserService = async (payload) => {
+exports.createUser = async (payload) => {
   const organizationUuid =
-    payload.params.organization_uuid || payload.headers["org-uuid"];
+    payload.params.organization_uuid || payload.headers["org_uuid"];
 
+  try {
+    setSchema(process.env.DB_PUBLIC_SCHEMA);
     const organization_id = await publicUserRepository.getLiteralFrom(
       "organization",
       organizationUuid,
@@ -25,13 +27,27 @@ exports.createUserService = async (payload) => {
       password: payload.body.password,
       role: payload.body.role,
     });
-
+    
+    console.log('user: ', user);
+    console.log('organization_id: ', organization_id);
     await user.addOrganization(organization_id);
 
     setSchema(organizationUuid);
-
-    await userRepository.create(payload.body);
- 
+    console.log('organizationUuid: ', organizationUuid);
+    const role_id =await userRepository.getLiteralFrom(
+      "role",
+      payload.body.role_uuid,
+      "uuid"
+    );
+    console.log('role_id: ', role_id);
+    await userRepository.create({
+      ...payload.body,
+      role_id,
+    });
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
 };
 
 exports.getFilteredUsers = async (payload) => {
@@ -41,20 +57,14 @@ exports.getFilteredUsers = async (payload) => {
     archive = false,
     page = 1,
     limit = 10,
-    organization_uuid,
     role_uuid,
-    department_uuid,
-    child_uuid,
   } = payload.query;
 
   return userRepository.getFilteredUsers(
     {
       email,
       status,
-      organization_uuid,
       role_uuid,
-      department_uuid,
-      child_uuid,
     },
     { archive, page, limit }
   );
@@ -76,6 +86,7 @@ exports.listUserOrganizations = async (payload) => {
 
 exports.verifyUser = async (payload) => {
   const { email, password } = payload.body;
+  console.log('email: ', email);
   const publicUser = await publicUserRepository.findOne({ email: email });
 
   if (!publicUser) {

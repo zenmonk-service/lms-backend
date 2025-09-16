@@ -7,29 +7,11 @@ const {
 const {
   permissionRepository,
 } = require("../repositories/permission-repository");
+const { validatingQueryParameters } = require("../lib/validate-query-parameters");
 
-exports.validateQueryParameters = async (payload) => {
-  let { order, order_column } = payload.query;
-
-  // Validate and adjust order parameter
-  if (
-    order &&
-    !(order.toLowerCase() === "asc" || order.toLowerCase() === "desc")
-  )
-    payload.query.order = "DESC";
-  else payload.query.order = order?.toUpperCase() || "DESC";
-
-  // Validate and adjust order_column parameter against available columns
-  const columns = await roleRepository.allColumnsName();
-  if ((order_column && !columns[order_column]) || !order_column) {
-    payload.query.order_column = "updated_at";
-  }
-
-  return payload;
-};
 
 exports.getFilteredRoles = async (payload) => {
-  payload = await this.validateQueryParameters(payload);
+  payload = await validatingQueryParameters(payload);
   let { page = 1, limit = 10, order, order_column } = payload.query;
 
   return roleRepository.getFilteredRoles({
@@ -64,20 +46,17 @@ exports.updateRoleById = async (payload) => {
 exports.updateRolePermissions = async (payload) => {
   const { role_uuid } = payload.params;
   const transaction = await transactionRepository.startTransaction();
-  const organizationRole = await roleRepository.findOne({ uuid: role_uuid });
+  const role = await roleRepository.findOne({ uuid: role_uuid });
 
-  if (!organizationRole)
+  if (!role)
     throw new NotFoundError(
       "Organization Role not found",
       `Organization Role  with role UUID: ${role_uuid} not found`
     );
 
-  if (!organizationRole.isActive())
-    throw new ForbiddenError("Role is currently inactive.");
-
   const permissions = payload.body.permission_uuids.map((permission_uuid) => {
     return {
-      role_id: organizationRole.id,
+      role_id: role.id,
       permission_id: rolePermissionRepository.getLiteralFrom(
         "permission",
         permission_uuid,
@@ -87,7 +66,7 @@ exports.updateRolePermissions = async (payload) => {
   });
 
   await rolePermissionRepository.destroy(
-    { role_id: organizationRole.id },
+    { role_id: role.id },
     false,
     [],
     transaction
