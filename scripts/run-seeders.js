@@ -17,7 +17,7 @@ exports.runSeeders = async (schema) => {
       },
     },
     context: sequelize.getQueryInterface(),
-    storage: new SequelizeStorage({ sequelize }),
+    storage: new SequelizeStorage({ sequelize ,schema }),
     logger: console,
   });
 
