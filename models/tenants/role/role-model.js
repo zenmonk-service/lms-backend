@@ -4,11 +4,16 @@ const { Status } = require("../../common/status-enum");
 module.exports = (sequelize, DataTypes) => {
   class Role extends Model {
     static role_permissions;
+    static users;
 
     static associate(models) {
       this.role_permissions = Role.hasMany(models.role_permission, {
         foreignKey: "role_id",
         as: "role_permissions",
+      });
+      this.users = Role.hasMany(models.user, {
+        foreignKey: "role_id",
+        as: "users",
       });
     }
 

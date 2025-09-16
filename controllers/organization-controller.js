@@ -9,3 +9,13 @@ exports.createOrganization = async (req, res, next) => {
     next(err);
   }
 };
+
+
+exports.loggedInOrganization = async (req, res, next) => {
+  try {
+   const response =  await organizationService.loggedInOrganization(req);
+    res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
+  } catch (err) {
+    next(err);
+  }
+};

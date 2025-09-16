@@ -1,37 +1,40 @@
 const { setSchema } = require("../lib/schema");
 const { NotFoundError, UnauthorizedError } = require("../middleware/error");
 const db = require("../models");
-const { organizationRepository } = require("../repositories/organization-repository");
-const { publicUserRepository } = require("../repositories/public-user-repository");
+const {
+  organizationRepository,
+} = require("../repositories/organization-repository");
+const {
+  publicUserRepository,
+} = require("../repositories/public-user-repository");
 const { userRepository } = require("../repositories/user-repository");
 
 exports.createUserService = async (payload) => {
   const organizationUuid =
     payload.params.organization_uuid || payload.headers["org-uuid"];
+  setSchema();
+  const organization_id = await publicUserRepository.getLiteralFrom(
+    "organization",
+    organizationUuid,
+    "uuid"
+  );
 
-    const organization_id = await publicUserRepository.getLiteralFrom(
-      "organization",
-      organizationUuid,
-      "uuid"
-    );
+  if (!organization_id) {
+    throw new Error(`Organization with uuid ${organizationUuid} not found`);
+  }
 
-    if (!organization_id) {
-      throw new Error(`Organization with uuid ${organizationUuid} not found`);
-    }
+  const user = await publicUserRepository.create({
+    name: payload.body.name,
+    email: payload.body.email,
+    password: payload.body.password,
+    role: payload.body.role,
+  });
 
-    const user = await publicUserRepository.create({
-      name: payload.body.name,
-      email: payload.body.email,
-      password: payload.body.password,
-      role: payload.body.role,
-    });
-    
-    await user.addOrganization(organization_id);
+  await user.addOrganization(organization_id);
 
-    setSchema(organizationUuid);
+  setSchema(organizationUuid);
 
-    await userRepository.create(payload.body);
- 
+  await userRepository.create(payload.body);
 };
 
 exports.getFilteredUsers = async (payload) => {
@@ -63,16 +66,15 @@ exports.getFilteredUsers = async (payload) => {
 exports.listUserOrganizations = async (payload) => {
   const { user_id } = payload.params;
 
-    const organizations = await organizationRepository.findAll({}, [
-      {
-        model: db.public.user,
-        where: { user_id },
-        through: { attributes: [] },
-        attributes: [],
-      },
-    ]);
-    return organizations;
- 
+  const organizations = await organizationRepository.findAll({}, [
+    {
+      model: db.public.user,
+      where: { user_id },
+      through: { attributes: [] },
+      attributes: [],
+    },
+  ]);
+  return organizations;
 };
 
 exports.verifyUser = async (payload) => {
