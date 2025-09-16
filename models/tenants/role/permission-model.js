@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
 
     static associate(models) {
       this.role_permissions = Permission.hasMany(models.role_permission, {
-        foreignKey: "id",
+        foreignKey: "permission_id",
         as: "role_permissions",
       });
     }
@@ -57,32 +57,28 @@ module.exports = (sequelize, DataTypes) => {
           },
         },
       },
+      action: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
       description: {
         type: DataTypes.STRING,
         allowNull: true,
       },
-      value: {
+      tag: {
         type: DataTypes.ENUM(PermissionENUM.Permission.getValues()),
-        allowNull: false,
-        validate: {
-          notEmpty: {
-            msg: "Value is required",
-          },
-          notNull: {
-            msg: "Value is required",
-          },
-        },
-      },
-      actions: {
-        type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: false,
       },
     },
     {
       sequelize,
-      timestamps: false,
+      paranoid: true,
+      timestamps: true,
       underscored: true,
       tableName: "permission",
+      createdAt: "created_at",
+      updatedAt: "updated_at",
+      deletedAt: "deleted_at",
     }
   );
   return Permission;

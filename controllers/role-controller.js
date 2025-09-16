@@ -39,3 +39,13 @@ exports.updateRole = async (req, res, next) => {
         next(error);
     }
 }
+
+
+exports.updateRolePermissions = async (req, res, next) => {
+    try {
+        await roleService.updateRolePermissions(req);
+        res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "Role updated successfully." });
+    } catch (error) {
+        next(error);
+    }
+}

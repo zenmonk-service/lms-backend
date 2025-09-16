@@ -46,17 +46,6 @@ module.exports = {
             },
           },
         },
-        action: {
-          type: DataTypes.JSON,
-          allowNull: false,
-          defaultValue: "[]",
-          validate: {
-            validateActions(value) {
-              if (!Array.isArray(value))
-                throw new Error("Action must be an Array");
-            },
-          },
-        },
       },
       {
         schema,

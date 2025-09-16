@@ -1,4 +1,5 @@
 const { DataTypes } = require("sequelize");
+const { getSchema } = require("../lib/schema");
 
 exports.BaseRepository = class BaseRepository {
   constructor({ sequelize, modelFactory }) {
@@ -22,7 +23,7 @@ exports.BaseRepository = class BaseRepository {
    */
   getLiteralFrom(model, uuid, key = "uuid") {
     return this.sequelize.literal(
-      `(SELECT id FROM "${model}" WHERE ${key} = '${uuid}')`
+      `(SELECT id FROM "${getSchema()}"."${model}" WHERE ${key} = '${uuid}')`
     );
   }
 

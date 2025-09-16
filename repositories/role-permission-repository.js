@@ -11,9 +11,11 @@ class RolePermissionRepository extends BaseRepository {
   }
 
   async bulkCreateRolePermissions(payload, transaction) {
+
+    
     return this.bulkCreate(payload, {
       transaction,
-      updateOnDuplicate: ["action"],
+      updateOnDuplicate: ["role_id"],
     });
   }
 }

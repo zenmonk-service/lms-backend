@@ -17,12 +17,10 @@ module.exports = (sequelize, DataTypes) => {
       });
     }
     toJSON() {
-      return {
-        ...this.get(),
-        id: undefined,
-        role_id: undefined,
-        permission_id: undefined,
-      };
+      if (this.permission) {
+        return this.permission.dataValues;
+      }
+      return { ...this.get(), id: undefined, role_id: undefined, permission_id: undefined };
     }
   }
 
@@ -65,17 +63,6 @@ module.exports = (sequelize, DataTypes) => {
           },
           notEmpty: {
             msg: "Role ID cannot be empty",
-          },
-        },
-      },
-      action: {
-        type: DataTypes.JSON,
-        allowNull: false,
-        defaultValue: "[]",
-        validate: {
-          validateActions(value) {
-            if (!Array.isArray(value))
-              throw new Error("Action must be an Array");
           },
         },
       },

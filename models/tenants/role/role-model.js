@@ -6,15 +6,21 @@ module.exports = (sequelize, DataTypes) => {
     static role_permissions;
 
     static associate(models) {
-      this.role_permissions = Role.hasMany(models.role_permission, {foreignKey: 'id', as: 'role_permissions'})
+      this.role_permissions = Role.hasMany(models.role_permission, {
+        foreignKey: "role_id",
+        as: "role_permissions",
+      });
     }
-   
+
     toJSON() {
       return {
         ...this.get(),
         id: undefined,
         role_level: undefined,
       };
+    }
+    isActive() {
+      return this.getDataValue("status") == Status.ENUM.ACTIVE;
     }
   }
 
