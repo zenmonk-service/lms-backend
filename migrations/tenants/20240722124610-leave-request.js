@@ -25,7 +25,7 @@ module.exports = {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: { tableName: "user", schema },
+            model: "user",
             key: "id",
           },
         },
@@ -33,7 +33,7 @@ module.exports = {
           type: DataTypes.INTEGER,
           allowNull: false,
           references: {
-            model: { tableName: "leave_type", schema },
+            model: "leave_type",
             key: "id",
           },
         },
@@ -93,7 +93,7 @@ module.exports = {
 
   async down(queryInterface, Sequelize, schema) {
     await queryInterface.sequelize.transaction(async () => {
-      await queryInterface.dropTable("leave_request", { schema }); // ✅ schema passed correctly
+      await queryInterface.dropTable("leave_request", { schema });
       await queryInterface.sequelize.query(
         'DROP TYPE IF EXISTS "enum_leave_request_status"'
       );

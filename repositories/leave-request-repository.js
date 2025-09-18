@@ -111,6 +111,34 @@ class LeaveRequestRepository extends BaseRepository {
         delete leaveRequest.leave_type.leave_balances
         return leaveRequest;
     }
+
+
+        async createLeaveRequest(payload) {
+        const { user_uuid, leave_type_uuid, start_date, end_date, reason, type, managers, range, leave_duration } = payload;
+        const include = [
+            {
+                association: this.model.managers
+            }
+        ];
+
+        const leaveRequest = {
+            user_id: this.getLiteralFrom('user', user_uuid, 'user_id'),
+            leave_type_id: this.getLiteralFrom('leave_type', leave_type_uuid),
+            start_date,
+            end_date,
+            reason,
+            type,
+            range,
+            leave_duration,
+            managers: managers.map(manager => (
+                {
+                    user_id: this.getLiteralFrom('user', manager, 'user_id')
+                }
+            ))
+        }
+
+        return this.create(leaveRequest, { include })
+    }
 }
 
 module.exports = {

@@ -16,18 +16,19 @@ const {
 const {
   leaveRequestManagerRepository,
 } = require("../repositories/leave-request-manager-repository");
-const { transactionRepository } = require("../repositories/transaction-repository");
+const {
+  transactionRepository,
+} = require("../repositories/transaction-repository");
+const { Op } = require("sequelize");
 
 exports.validatingQueryParameters = async (payload) => {
   let {
     user_uuid,
     leave_type_uuid,
     manager_uuid,
-    organization_uuid,
     date,
     start_date,
     end_date,
-    department_uuid,
     status,
     archive = false,
   } = payload.query;
@@ -80,18 +81,6 @@ exports.validatingQueryParameters = async (payload) => {
       "Manager uuid is not a valid uuid string."
     );
 
-  if (organization_uuid && !isValidUUID(organization_uuid))
-    throw new BadRequestError(
-      "Invalid organization uuid.",
-      "Organization uuid is not a valid uuid string."
-    );
-
-  if (department_uuid && !isValidUUID(department_uuid))
-    throw new BadRequestError(
-      "Invalid department uuid.",
-      "Department uuid is not a valid uuid string."
-    );
-
   if (status && !LeaveRequestStatus.isValidValue(status))
     throw new BadRequestError(
       "Invalid status.",
@@ -130,11 +119,30 @@ exports.getFilteredLeaveRequests = async (payload) => {
 
 exports.createLeaveRequest = async (payload) => {
   const leaveType = await leaveTypeRepository.findOne({
-    leave_type_uuid: payload.body.leave_type_uuid,
+    uuid: payload.body.leave_type_uuid,
   });
-  const leaveBalance = await leaveBalanceRepository.getLeaveBalanceByUUIDS(
+  console.log("leaveType: ", leaveType);
+  const userId = await leaveRequestRepository.getLiteralFrom(
+    "user",
     payload.body.user_uuid,
-    payload.body.leave_type_uuid
+    "user_id"
+  );
+  const leaveTypeId = await leaveRequestRepository.getLiteralFrom(
+    "leave_type",
+    payload.body.leave_type_uuid,
+    "uuid"
+  );
+
+  const leaveBalance = await leaveBalanceRepository.findOne(
+    {
+      user_id: { [Op.eq]: userId },
+      leave_type_id: {
+        [Op.eq]: leaveTypeId,
+      },
+    },
+    [],
+    undefined,
+    {}
   );
 
   if (!leaveBalance)
@@ -176,7 +184,11 @@ exports.createLeaveRequest = async (payload) => {
       "User cannot be a manager of his/her own leave request."
     );
 
-  return leaveRequestRepository.createLeaveRequest(payload.body);
+  return leaveRequestRepository.createLeaveRequest({
+    ...payload.body,
+    user_id: userId,
+    leave_type_id: leaveTypeId,
+  });
 };
 
 exports.getLeaveRequestByUUID = async (payload) => {

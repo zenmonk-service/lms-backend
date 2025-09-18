@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 const { getSchema } = require("../lib/schema");
 const db = require("../models");
 const { BaseRepository } = require("./base-repository");
@@ -14,12 +15,12 @@ class LeaveBalanceRepository extends BaseRepository {
             user_id: { [Op.eq]: this.getLiteralFrom('user', user_uuid, 'user_id') },
             leave_type_id: { [Op.eq]: this.getLiteralFrom('leave_type', leave_type_uuid) }
         };
-        const include = [
-            {
-                association: this.model.leave_type
-            }
-        ];
-        return this.findOne(criteria, include, undefined, {}, transaction);
+        // const include = [
+        //     {
+        //         association: this.model.leave_type
+        //     }
+        // ];
+        return this.findOne(criteria, [], undefined, {}, transaction);
     }
 
 }

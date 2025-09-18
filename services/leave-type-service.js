@@ -12,15 +12,19 @@ const { userRepository } = require("../repositories/user-repository");
 const {
   leaveBalanceRepository,
 } = require("../repositories/leave-balance-repository");
-const { validatingQueryParameters } = require("../lib/validate-query-parameters");
-
+const {
+  validatingQueryParameters,
+} = require("../lib/validate-query-parameters");
 
 exports.getFilteredLeaveTypes = async (payload) => {
-  payload = await validatingQueryParameters(payload);
+  payload = await validatingQueryParameters({
+    ...payload,
+    repository: leaveTypeRepository,
+  });
   let { code, page = 1, limit = 10, order, order_column } = payload.query;
 
   return leaveTypeRepository.getFilteredLeaveTypes(
-    { code, organization_uuid },
+    { code },
     { order_type: order, order_column, page, limit }
   );
 };
@@ -29,19 +33,17 @@ exports.createLeaveType = async (payload) => {
   const leaveTypePayload = payload.body;
   const transaction = await transactionRepository.startTransaction();
   try {
-    const leaveType = await leaveTypeRepository.create(
-      leaveTypePayload,
-      {transaction}
-    );
+    const leaveType = await leaveTypeRepository.create(leaveTypePayload, {
+      transaction,
+    });
 
     const applicableFor = leaveType.getApplicableFor();
 
     const criteria = {};
     if (applicableFor.value === "all") {
-      criteria.organization_id = organization.id;
     } else if (applicableFor.type === "role") {
       criteria.role_id = {
-        [Op.in]: applicableFor.value.map( (role_uuid) =>
+        [Op.in]: applicableFor.value.map((role_uuid) =>
           userRepository.getLiteralFrom("role", role_uuid, "uuid")
         ),
       };
@@ -57,17 +59,17 @@ exports.createLeaveType = async (payload) => {
       transaction
     );
 
-    const leaveBalances = userIds.map((id) => ({
-      user_id: id,
+    const leaveBalances = userIds.map((user) => ({
+      user_id: user.id,
       leave_type_id: leaveType.id,
       balance: leaveType.getLeaveCount(),
       leaves_allocated: leaveType.getLeaveCount(),
     }));
-
     await leaveBalanceRepository.bulkCreate(leaveBalances, { transaction });
 
     await transactionRepository.commitTransaction(transaction);
   } catch (error) {
+    console.log("error: ", error);
     await transactionRepository.rollbackTransaction(transaction);
     throw error;
   }

@@ -17,7 +17,7 @@ module.exports = {
           allowNull: false,
           unique: "unique_index",
           references: {
-            model: { tableName: "permission", schema },
+            model:"permission",
             key: "id",
           },
           validate: {
@@ -34,7 +34,7 @@ module.exports = {
           allowNull: false,
           unique: "unique_index",
           references: {
-            model: { tableName: "role", schema },
+            model: "role",
             key: "id",
           },
           validate: {

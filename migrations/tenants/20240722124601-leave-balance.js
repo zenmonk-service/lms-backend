@@ -17,7 +17,7 @@ module.exports = {
           allowNull: false,
           unique: "unique_index",
           references: {
-            model: { tableName: "user", schema },
+            model: "user",
             key: "id",
           },
         },
@@ -26,7 +26,7 @@ module.exports = {
           allowNull: false,
           unique: "unique_index",
           references: {
-            model: { tableName: "leave_type", schema },
+            model: "leave_type",
             key: "id",
           },
         },

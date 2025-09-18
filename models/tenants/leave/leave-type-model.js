@@ -118,10 +118,6 @@ module.exports = (sequelize, DataTypes) => {
             cleanObject(value, [
               "type",
               "value",
-              "gender",
-              "marital_status",
-              "min_experience",
-              "employment_type",
             ])
           );
         },

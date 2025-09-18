@@ -1,5 +1,4 @@
 const { ForbiddenError, NotFoundError } = require("../middleware/error");
-const { roleRepository } = require("../repositories/role-repository");
 const {transactionRepository} = require("../repositories/transaction-repository")
 const {
   rolePermissionRepository,
@@ -8,10 +7,11 @@ const {
   permissionRepository,
 } = require("../repositories/permission-repository");
 const { validatingQueryParameters } = require("../lib/validate-query-parameters");
+const { roleRepository } = require("../repositories/role-repository");
 
 
 exports.getFilteredRoles = async (payload) => {
-  payload = await validatingQueryParameters(payload);
+  payload = await validatingQueryParameters({...payload,repository: roleRepository});
   let { page = 1, limit = 10, order, order_column } = payload.query;
 
   return roleRepository.getFilteredRoles({

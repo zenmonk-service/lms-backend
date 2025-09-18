@@ -3,14 +3,18 @@ const { NotFoundError, UnauthorizedError } = require("../middleware/error");
 const db = require("../models");
 const { organizationRepository } = require("../repositories/organization-repository");
 const { publicUserRepository } = require("../repositories/public-user-repository");
+const { transactionRepository } = require("../repositories/transaction-repository");
 const { userRepository } = require("../repositories/user-repository");
 
 exports.createUser = async (payload) => {
   const organizationUuid =
     payload.params.organization_uuid || payload.headers["org_uuid"];
 
+  const transaction = await transactionRepository.startTransaction();
+
   try {
     setSchema(process.env.DB_PUBLIC_SCHEMA);
+
     const organization_id = await publicUserRepository.getLiteralFrom(
       "organization",
       organizationUuid,
@@ -21,34 +25,44 @@ exports.createUser = async (payload) => {
       throw new Error(`Organization with uuid ${organizationUuid} not found`);
     }
 
-    const user = await publicUserRepository.create({
-      name: payload.body.name,
-      email: payload.body.email,
-      password: payload.body.password,
-      role: payload.body.role,
-    });
-    
-    console.log('user: ', user);
-    console.log('organization_id: ', organization_id);
-    await user.addOrganization(organization_id);
+    const user = await publicUserRepository.create(
+      {
+        name: payload.body.name,
+        email: payload.body.email,
+        password: payload.body.password,
+        role: payload.body.role,
+      },
+      { transaction }
+    );
+
+    await user.addOrganization(organization_id, { transaction });
 
     setSchema(organizationUuid);
-    console.log('organizationUuid: ', organizationUuid);
-    const role_id =await userRepository.getLiteralFrom(
+
+    const role_id = await userRepository.getLiteralFrom(
       "role",
       payload.body.role_uuid,
       "uuid"
     );
-    console.log('role_id: ', role_id);
-    await userRepository.create({
-      ...payload.body,
-      role_id,
-    });
+
+    await userRepository.create(
+      {
+        ...payload.body,
+        role_id,
+      },
+      { transaction }
+    );
+
+      await transactionRepository.commitTransaction(transaction);
+
+    return user;
   } catch (error) {
-    console.log(error);
+      await transactionRepository.rollbackTransaction(transaction);
+    console.log("Transaction rolled back due to error: ", error);
     throw error;
   }
 };
+
 
 exports.getFilteredUsers = async (payload) => {
   let {
