@@ -17,9 +17,9 @@ module.exports = (sequelize, DataTypes) => {
       });
     }
     toJSON() {
-      if (this.permission) {
+       if (this.permission) {
         return this.permission.dataValues;
-      }
+       }
       return { ...this.get(), id: undefined, role_id: undefined, permission_id: undefined };
     }
   }

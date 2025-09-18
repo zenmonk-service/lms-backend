@@ -24,10 +24,11 @@ exports.createOrganization = async (req, res, next) => {
   }
 };
 
-exports.updateOrganization = async (req, res, next) => {
+
+exports.loggedInOrganization = async (req, res, next) => {
   try {
-    await organizationService.updateOrganizationById(req);
-    res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "Organization updated successfully." });
+   const response =  await organizationService.loggedInOrganization(req);
+    res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
   } catch (err) {
     next(err);
   }

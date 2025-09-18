@@ -5,8 +5,8 @@ exports.BaseRepository = class BaseRepository {
   constructor({ sequelize, modelFactory }) {
     this.sequelize = sequelize;
     this._modelFactory = modelFactory; // just a function reference
-   
   }
+  //    `(SELECT id FROM "${model}" WHERE ${key} = '${uuid}')`
 
   // ✅ every time you access `this.model`, it *calls* the factory function
   get model() {

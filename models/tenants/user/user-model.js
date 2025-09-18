@@ -2,8 +2,18 @@ const { Model } = require("sequelize");
 const { isValidUUID } = require("../../common/validator");
 
 module.exports = (sequelize, DataTypes) => {
-  class User extends Model {}
+  class User extends Model {
+   static role ;
+    static associate(models) {
+      this.role = User.belongsTo(models.role, {
+        foreignKey: "role_id",
+        as: "role",
+      });
+    }
+  }
 
+
+ 
   User.init(
     {
       id: {

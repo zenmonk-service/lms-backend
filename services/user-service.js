@@ -21,9 +21,9 @@ exports.createUser = async (payload) => {
       "uuid"
     );
 
-    if (!organization_id) {
-      throw new Error(`Organization with uuid ${organizationUuid} not found`);
-    }
+  if (!organization_id) {
+    throw new Error(`Organization with uuid ${organizationUuid} not found`);
+  }
 
     const user = await publicUserRepository.create(
       {
@@ -37,7 +37,7 @@ exports.createUser = async (payload) => {
 
     await user.addOrganization(organization_id, { transaction });
 
-    setSchema(organizationUuid);
+  setSchema(organizationUuid);
 
     const role_id = await userRepository.getLiteralFrom(
       "role",
