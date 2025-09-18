@@ -14,12 +14,8 @@ exports.getFilteredRoles = async (payload) => {
   payload = await validatingQueryParameters({...payload,repository: roleRepository});
   let { page = 1, limit = 10, order, order_column } = payload.query;
 
-  return roleRepository.getFilteredRoles({
-    order_type: order,
-    order_column,
-    page,
-    limit,
-  });
+ return await roleRepository.findAll({});
+
 };
 
 exports.createRole = async (payload) => {
