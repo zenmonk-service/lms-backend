@@ -5,12 +5,6 @@ const {
   organizationRepository,
 } = require("../repositories/organization-repository");
 const {
-  createSchemaAndRunMigrations,
-} = require("../scripts/create-schema-and-migrations");
-const {
-  organizationRepository,
-} = require("../repositories/organization-repository");
-const {
   validatingQueryParameters,
 } = require("../lib/validate-query-parameters");
 const { Paginator } = require("../repositories/common/pagination");
