@@ -117,7 +117,7 @@ class LeaveRequestRepository extends BaseRepository {
         const { user_uuid, leave_type_uuid, start_date, end_date, reason, type, managers, range, leave_duration } = payload;
         const include = [
             {
-                association: this.model.managers
+                association: tdb.tenants.leave_request_manager.schema(getSchema()),
             }
         ];
 
