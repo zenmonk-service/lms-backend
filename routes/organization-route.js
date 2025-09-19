@@ -13,5 +13,8 @@ router
 router.route("/:organization_uuid/users").post(userControllers.createUser);
 router.route("/:organization_uuid/login").post(organizationControllers.loggedInOrganization);
 router.route("/").post(organizationControllers.createOrganization);
+router.route("/:organization_uuid").get(organizationControllers.getOrganizationByUUID);
+
+
 
 module.exports = router;

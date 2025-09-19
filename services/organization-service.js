@@ -10,12 +10,13 @@ const {
 const { Paginator } = require("../repositories/common/pagination");
 const { runSeeders } = require("../scripts/run-seeders");
 const { userRepository } = require("../repositories/user-repository");
-const { NotFoundError } = require("../middleware/error");
+const { NotFoundError, BadRequestError } = require("../middleware/error");
 const db = require("../models");
-const { getSchema } = require("../lib/schema");
+const { getSchema, setSchema } = require("../lib/schema");
 
 exports.getFilteredOrganizations = async (payload) => {
-  payload = await validatingQueryParameters(payload);
+  // payload = await validatingQueryParameters(payload);
+  console.log("✌️payload --->", payload);
   let {
     page: pageOption = 1,
     limit: limitOption = 10,
@@ -36,7 +37,7 @@ exports.getFilteredOrganizations = async (payload) => {
     offset,
     limit,
     order,
-    paranoid,
+    true,
     attributes
   );
   response.current_page = page + 1;
@@ -58,8 +59,8 @@ exports.createOrganization = async (payload) => {
 };
 
 exports.loggedInOrganization = async (payload) => {
-  const { email } = payload.body;
-
+  const { email, organizationId } = payload.body;
+  setSchema(organizationId);
   const include = [
     {
       model: db.tenants.role.schema(getSchema()),
@@ -90,4 +91,20 @@ exports.loggedInOrganization = async (payload) => {
   }
 
   return userData;
+};
+
+exports.getOrganizationByUUID = () => {
+  const { organization_uuid } = payload.params;
+  if (!organization_uuid) {
+    throw new BadRequestError("organization uuid not provided");
+  }
+
+  const organizationDetails = organizationRepository.findOne({
+    uuid: organization_uuid,
+  });
+
+  if (!organizationDetails) {
+    throw new NotFoundError("organization not found");
+  }
+  return organizationDetails;
 };

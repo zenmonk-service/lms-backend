@@ -1,10 +1,16 @@
+const { Op } = require("sequelize");
 const { setSchema } = require("../lib/schema");
 const { NotFoundError, UnauthorizedError } = require("../middleware/error");
 const db = require("../models");
-const { organizationRepository } = require("../repositories/organization-repository");
-const { publicUserRepository } = require("../repositories/public-user-repository");
-const { transactionRepository } = require("../repositories/transaction-repository");
+const { Paginator } = require("../repositories/common/pagination");
+const {
+  organizationRepository,
+} = require("../repositories/organization-repository");
+const {
+  publicUserRepository,
+} = require("../repositories/public-user-repository");
 const { userRepository } = require("../repositories/user-repository");
+const { transactionRepository } = require("../repositories/transaction-repository");
 
 exports.createUser = async (payload) => {
   const organizationUuid =
@@ -86,16 +92,46 @@ exports.getFilteredUsers = async (payload) => {
 
 exports.listUserOrganizations = async (payload) => {
   const { user_id } = payload.params;
-    const organizations = await organizationRepository.findAll({}, [
+  const { search } = payload.query;
+
+  const { offset, limit, page } = new Paginator(
+    payload.query.page,
+    payload.query.limit
+  );
+
+  const where = {};
+  if (search) {
+    where.name = {
+      [Op.iLike]: `%${search}%`,
+    };
+  }
+
+  const response = await organizationRepository.findAndCountAll(
+    where,
+    [
       {
         model: db.public.user,
         where: { user_id },
         through: { attributes: [] },
         attributes: [],
       },
-    ]);
-    return organizations;
- 
+    ],
+    offset,
+    limit
+  );
+
+  response.current_page = page + 1;
+  response.per_page = limit;
+  response.total = await organizationRepository.count({}, [
+    {
+      model: db.public.user,
+      where: { user_id },
+      through: { attributes: [] },
+      attributes: [],
+    },
+  ]);
+
+  return response;
 };
 
 exports.verifyUser = async (payload) => {

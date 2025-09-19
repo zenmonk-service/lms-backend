@@ -12,7 +12,6 @@ module.exports = (sequelize, DataTypes) => {
         as: "role_permissions",
       });
     }
-
     toJSON() {
       return { ...this.get(), id: undefined };
     }
