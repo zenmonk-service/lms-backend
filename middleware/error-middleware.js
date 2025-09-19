@@ -16,7 +16,6 @@ function isInstanceOfOrExtends(instance, clazz) {
 
 exports.errorMiddleware = async (error, req, res, next) => {
   let err = error;
-  console.log('error: ', error);
   const fullUrl = req.protocol + "://" + req.get("host") + req.originalUrl;
 
   const isValidError = isInstanceOfOrExtends(err, CustomError);

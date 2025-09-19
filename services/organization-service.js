@@ -58,6 +58,50 @@ exports.createOrganization = async (payload) => {
   }
 };
 
+exports.listUserOrganizations = async (payload) => {
+  const { user_id } = payload.params;
+  const { search } = payload.query;
+
+  const { offset, limit, page } = new Paginator(
+    payload.query.page,
+    payload.query.limit
+  );
+
+  const where = {};
+  if (search) {
+    where.name = {
+      [Op.iLike]: `%${search}%`,
+    };
+  }
+
+  const response = await organizationRepository.findAndCountAll(
+    where,
+    [
+      {
+        model: db.public.user,
+        where: { user_id },
+        through: { attributes: [] },
+        attributes: [],
+      },
+    ],
+    offset,
+    limit
+  );
+
+  response.current_page = page + 1;
+  response.per_page = limit;
+  response.total = await organizationRepository.count(where, [
+    {
+      model: db.public.user,
+      where: { user_id },
+      through: { attributes: [] },
+      attributes: [],
+    },
+  ]);
+
+  return response;
+};
+
 exports.loggedInOrganization = async (payload) => {
   const { email, organizationId } = payload.body;
   setSchema(organizationId);

@@ -18,7 +18,6 @@ exports.single = (req, res, next) => {
         if (err instanceof multer.MulterError) {
             return res.status(HTTP_STATUS_CODE.ENUM.INTERNAL_SERVER_ERROR).json({ error: "Invalid file." });
         } else if (err) {
-            console.log('Error occured while uplaoding a file: ', err);
             return res.status(HTTP_STATUS_CODE.ENUM.INTERNAL_SERVER_ERROR).json(err);
         }
         next();

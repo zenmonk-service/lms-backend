@@ -1,7 +1,7 @@
 const { Model } = require("sequelize");
 const { isValidUUID } = require("../../common/validator");
 const { cleanObject } = require("../../common/clean-object");
-const { AccrualPeriod } = require("./accrual-period-enum");
+const { AccrualPeriod } = require("./enum/accrual-period-enum");
 
 module.exports = (sequelize, DataTypes) => {
   class LeaveType extends Model {

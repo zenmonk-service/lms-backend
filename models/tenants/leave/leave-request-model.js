@@ -1,10 +1,10 @@
 
 const { Model } = require("sequelize");
 const { ForbiddenError, ConflictError, BadRequestError } = require("../../../middleware/error");
-const { LeaveRequestStatus } = require("./leave-request-status-enum");
-const { LeaveRequestType } = require("./leave-request-type-enum");
-const { LeaveRange } = require("./leave-range-enum");
 const { isValidUUID, isValidDate } = require("../../common/validator");
+const { LeaveRange } = require("./enum/leave-range-enum");
+const { LeaveRequestType } = require("./enum/leave-request-type-enum");
+const { LeaveRequestStatus } = require("./enum/leave-request-status-enum");
 
 module.exports = (sequelize, DataTypes) => {
 

@@ -1,8 +1,6 @@
 const { NotFoundError, BadRequestError } = require("../middleware/error");
 const { isValidDate, isValidUUID } = require("../models/common/validator");
-const {
-  LeaveRequestStatus,
-} = require("../models/tenants/leave/leave-request-status-enum");
+
 const {
   leaveBalanceRepository,
 } = require("../repositories/leave-balance-repository");
@@ -20,6 +18,7 @@ const {
   transactionRepository,
 } = require("../repositories/transaction-repository");
 const { Op } = require("sequelize");
+const { LeaveRequestStatus } = require("../models/tenants/leave/enum/leave-request-status-enum");
 
 exports.validatingQueryParameters = async (payload) => {
   let {

@@ -65,7 +65,6 @@ exports.createUser = async (payload) => {
     return user;
   } catch (error) {
       await transactionRepository.rollbackTransaction(transaction);
-    console.log("Transaction rolled back due to error: ", error);
     throw error;
   }
 };
@@ -91,54 +90,8 @@ exports.getFilteredUsers = async (payload) => {
   );
 };
 
-exports.listUserOrganizations = async (payload) => {
-  const { user_id } = payload.params;
-console.log('✌️user_id --->', user_id);
-  const { search } = payload.query;
-
-  const { offset, limit, page } = new Paginator(
-    payload.query.page,
-    payload.query.limit
-  );
-
-  const where = {};
-  if (search) {
-    where.name = {
-      [Op.iLike]: `%${search}%`,
-    };
-  }
-
-  const response = await organizationRepository.findAndCountAll(
-    where,
-    [
-      {
-        model: db.public.user,
-        where: { user_id },
-        through: { attributes: [] },
-        attributes: [],
-      },
-    ],
-    offset,
-    limit
-  );
-
-  response.current_page = page + 1;
-  response.per_page = limit;
-  response.total = await organizationRepository.count(where, [
-    {
-      model: db.public.user,
-      where: { user_id },
-      through: { attributes: [] },
-      attributes: [],
-    },
-  ]);
-
-  return response;
-};
-
 exports.verifyUser = async (payload) => {
   const { email, password } = payload.body;
-  console.log('email: ', email);
   const publicUser = await publicUserRepository.findOne({ email: email });
 
   if (!publicUser) {

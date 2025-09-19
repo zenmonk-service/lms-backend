@@ -137,7 +137,6 @@ class LeaveRequestRepository extends BaseRepository {
       range,
       leave_duration,
     } = payload;
-    console.log("managers: ", managers);
 
     const include = [
       {

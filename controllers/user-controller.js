@@ -1,5 +1,5 @@
 const { HTTP_STATUS_CODE } = require("../lib/constants");
-const { userService, leaveRequestService } = require("../services");
+const { userService, organizationService } = require("../services");
 
 exports.createUser = async (req, res, next) => {
     try {
@@ -25,7 +25,7 @@ exports.getFilteredUsers = async (req, res, next) => {
 
 exports.listUserOrganizations = async (req, res, next) => {
   try {
-   const organizations=  await userService.listUserOrganizations(req);
+   const organizations=  await organizationService.listUserOrganizations(req);
     res.status(HTTP_STATUS_CODE.ENUM.OK).json(organizations);
   } catch (err) {
     next(err);
@@ -36,7 +36,6 @@ exports.listUserOrganizations = async (req, res, next) => {
 exports.verifyUser = async (req, res, next) => {
     try {
         const response = await userService.verifyUser(req);
-        console.log('response: ', response);
         res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
     } catch (err) {
         next(err);

@@ -1,4 +1,4 @@
-const { ENUM } = require("../../common/enum");
+const { ENUM } = require("../../../common/enum");
 
 class AccrualPeriod extends ENUM {
     static ENUM = {
