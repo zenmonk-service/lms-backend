@@ -13,6 +13,7 @@ const { userRepository } = require("../repositories/user-repository");
 const { NotFoundError, BadRequestError } = require("../middleware/error");
 const db = require("../models");
 const { getSchema, setSchema } = require("../lib/schema");
+const { Op } = require("sequelize");
 
 exports.getFilteredOrganizations = async (payload) => {
   // payload = await validatingQueryParameters(payload);
@@ -44,7 +45,6 @@ exports.getFilteredOrganizations = async (payload) => {
   response.total = await this.count({}, { paranoid });
   return response;
 };
-const { Op } = require("sequelize");
 
 exports.createOrganization = async (payload) => {
   try {
