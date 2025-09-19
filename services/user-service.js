@@ -92,6 +92,7 @@ exports.getFilteredUsers = async (payload) => {
 
 exports.listUserOrganizations = async (payload) => {
   const { user_id } = payload.params;
+console.log('✌️user_id --->', user_id);
   const { search } = payload.query;
 
   const { offset, limit, page } = new Paginator(
@@ -122,7 +123,7 @@ exports.listUserOrganizations = async (payload) => {
 
   response.current_page = page + 1;
   response.per_page = limit;
-  response.total = await organizationRepository.count({}, [
+  response.total = await organizationRepository.count(where, [
     {
       model: db.public.user,
       where: { user_id },

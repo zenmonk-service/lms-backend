@@ -13,38 +13,7 @@ const { userRepository } = require("../repositories/user-repository");
 const { NotFoundError, BadRequestError } = require("../middleware/error");
 const db = require("../models");
 const { getSchema, setSchema } = require("../lib/schema");
-
-exports.getFilteredOrganizations = async (payload) => {
-  // payload = await validatingQueryParameters(payload);
-  console.log("✌️payload --->", payload);
-  let {
-    page: pageOption = 1,
-    limit: limitOption = 10,
-    order: order_type,
-    order_column,
-  } = payload.query;
-  const { offset, limit, page } = new Paginator(pageOption, limitOption);
-  const include = [
-    {
-      association: db.public.organization.users,
-    },
-  ];
-  const order = [[order_column, order_type]];
-
-  const response = await organizationRepository.findAndCountAll(
-    {},
-    include,
-    offset,
-    limit,
-    order,
-    true,
-    attributes
-  );
-  response.current_page = page + 1;
-  response.per_page = limit;
-  response.total = await this.count({}, { paranoid });
-  return response;
-};
+const { Op } = require("sequelize");
 
 exports.createOrganization = async (payload) => {
   try {
@@ -107,4 +76,33 @@ exports.getOrganizationByUUID = () => {
     throw new NotFoundError("organization not found");
   }
   return organizationDetails;
+};
+
+exports.getFilteredOrganizations = async (payload) => {
+  const { search } = payload.query;
+
+  const { offset, limit, page } = new Paginator(
+    payload.query.page,
+    payload.query.limit
+  );
+
+  const where = {};
+  if (search) {
+    where.name = {
+      [Op.iLike]: `%${search}%`,
+    };
+  }
+
+  const response = await organizationRepository.findAndCountAll(
+    where,
+    [],
+    offset,
+    limit
+  );
+
+  response.current_page = page + 1;
+  response.per_page = limit;
+  response.total = await organizationRepository.count(where, []);
+
+  return response;
 };
