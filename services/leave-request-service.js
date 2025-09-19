@@ -121,7 +121,6 @@ exports.createLeaveRequest = async (payload) => {
   const leaveType = await leaveTypeRepository.findOne({
     uuid: payload.body.leave_type_uuid,
   });
-  console.log("leaveType: ", leaveType);
   const userId = await leaveRequestRepository.getLiteralFrom(
     "user",
     payload.body.user_uuid,
@@ -133,17 +132,12 @@ exports.createLeaveRequest = async (payload) => {
     "uuid"
   );
 
-  const leaveBalance = await leaveBalanceRepository.findOne(
-    {
-      user_id: { [Op.eq]: userId },
-      leave_type_id: {
-        [Op.eq]: leaveTypeId,
-      },
+  const leaveBalance = await leaveBalanceRepository.findOne({
+    user_id: { [Op.eq]: userId },
+    leave_type_id: {
+      [Op.eq]: leaveTypeId,
     },
-    [],
-    undefined,
-    {}
-  );
+  });
 
   if (!leaveBalance)
     throw new NotFoundError(
@@ -215,12 +209,23 @@ exports.updateLeaveRequest = async (payload) => {
         "Invalid leave request status.",
         "Leave request is not in pending status. Only pending leave requests can be updated."
       );
-
-    const leaveBalance = await leaveBalanceRepository.getLeaveBalanceByUUIDS(
+    const userId = await leaveRequestRepository.getLiteralFrom(
+      "user",
       payload.body.user_uuid,
-      payload.body.leave_type_uuid,
-      transaction
+      "user_id"
     );
+    const leaveTypeId = await leaveRequestRepository.getLiteralFrom(
+      "leave_type",
+      payload.body.leave_type_uuid,
+      "uuid"
+    );
+
+    const leaveBalance = await leaveBalanceRepository.findOne({
+      user_id: { [Op.eq]: userId },
+      leave_type_id: {
+        [Op.eq]: leaveTypeId,
+      },
+    });
     if (!leaveBalance)
       throw new NotFoundError(
         "Leave balance not found.",

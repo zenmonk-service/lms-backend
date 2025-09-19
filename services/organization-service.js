@@ -13,6 +13,37 @@ const { userRepository } = require("../repositories/user-repository");
 const { NotFoundError, BadRequestError } = require("../middleware/error");
 const db = require("../models");
 const { getSchema, setSchema } = require("../lib/schema");
+
+exports.getFilteredOrganizations = async (payload) => {
+  // payload = await validatingQueryParameters(payload);
+  let {
+    page: pageOption = 1,
+    limit: limitOption = 10,
+    order: order_type,
+    order_column,
+  } = payload.query;
+  const { offset, limit, page } = new Paginator(pageOption, limitOption);
+  const include = [
+    {
+      association: db.public.organization.users,
+    },
+  ];
+  const order = [[order_column, order_type]];
+
+  const response = await organizationRepository.findAndCountAll(
+    {},
+    include,
+    offset,
+    limit,
+    order,
+    true,
+    attributes
+  );
+  response.current_page = page + 1;
+  response.per_page = limit;
+  response.total = await this.count({}, { paranoid });
+  return response;
+};
 const { Op } = require("sequelize");
 
 exports.createOrganization = async (payload) => {

@@ -10,14 +10,6 @@ class RolePermissionRepository extends BaseRepository {
     });
   }
 
-  async bulkCreateRolePermissions(payload, transaction) {
-
-    
-    return this.bulkCreate(payload, {
-      transaction,
-      updateOnDuplicate: ["role_id"],
-    });
-  }
 }
 
 module.exports = {

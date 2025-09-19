@@ -65,6 +65,7 @@ exports.createLeaveType = async (payload) => {
       balance: leaveType.getLeaveCount(),
       leaves_allocated: leaveType.getLeaveCount(),
     }));
+    console.log('leaveBalances: ', leaveBalances);
     await leaveBalanceRepository.bulkCreate(leaveBalances, { transaction });
 
     await transactionRepository.commitTransaction(transaction);

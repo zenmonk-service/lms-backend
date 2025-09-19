@@ -69,10 +69,10 @@ exports.updateRolePermissions = async (payload) => {
   );
 
   const rolePermissions =
-    await rolePermissionRepository.bulkCreateRolePermissions(
+    await rolePermissionRepository.bulkCreate(payload, {
       permissions,
-      transaction
-    );
+      updateOnDuplicate: ["role_id"],
+    });;
   await transactionRepository.commitTransaction(transaction);
   return rolePermissions;
 };

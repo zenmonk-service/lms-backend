@@ -55,6 +55,7 @@ exports.createUser = async (payload) => {
       {
         ...payload.body,
         role_id,
+        user_id: user.user_id
       },
       { transaction }
     );

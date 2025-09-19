@@ -19,4 +19,6 @@ router.use('/users', require('./user-leave-route'));
 router.use('/leave-types', require('./leave-type-route'));
 router.use('/roles', require('./role-route'));
 
+router.use('/leave-requests', require('./leave-request-route'))
+
 module.exports = router;

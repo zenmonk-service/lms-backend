@@ -10,18 +10,27 @@ class LeaveTypeRepository extends BaseRepository {
     });
   }
 
-      async getFilteredLeaveTypes({ code }, { order_type, order_column, page: pageOption, limit: limitOption }) {
-        const { offset, limit, page } = new Paginator(pageOption, limitOption);
-        let criteria = {};
-        if (code) criteria.code = { [Op.iLike]: `%${code}%` };
-        const order = [[order_column, order_type]];
+  async getFilteredLeaveTypes(
+    { code },
+    { order_type, order_column, page: pageOption, limit: limitOption }
+  ) {
+    const { offset, limit, page } = new Paginator(pageOption, limitOption);
+    let criteria = {};
+    if (code) criteria.code = { [Op.iLike]: `%${code}%` };
+    const order = [[order_column, order_type]];
 
-        const response = await this.findAndCountAll(criteria, [], offset, limit, order);
-        response.current_page = page + 1;
-        response.per_page = limit;
-        response.total = await this.count();
-        return response;
-    }
+    const response = await this.findAndCountAll(
+      criteria,
+      [],
+      offset,
+      limit,
+      order
+    );
+    response.current_page = page + 1;
+    response.per_page = limit;
+    response.total = await this.count();
+    return response;
+  }
 }
 
 module.exports = {

@@ -74,6 +74,7 @@ class UserRepository extends BaseRepository {
 
     return response;
   }
+  
   async getUserById(userId, withAssociations = true, transaction) {
     let criteria = { user_id: { [Op.eq]: userId } };
     const include = this._getAssociation();
