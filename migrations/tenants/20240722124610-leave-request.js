@@ -1,7 +1,7 @@
 "use strict";
-const { LeaveRange } = require("../../models/tenants/leave/leave-range-enum");
-const { LeaveRequestStatus } = require("../../models/tenants/leave/leave-request-status-enum");
-const { LeaveRequestType } = require("../../models/tenants/leave/leave-request-type-enum");
+const { LeaveRange } = require("../../models/tenants/leave/enum/leave-range-enum");
+const { LeaveRequestStatus } = require("../../models/tenants/leave/enum/leave-request-status-enum");
+const { LeaveRequestType } = require("../../models/tenants/leave/enum/leave-request-type-enum");
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
