@@ -40,7 +40,7 @@ exports.createLeaveType = async (payload) => {
     const applicableFor = leaveType.getApplicableFor();
 
     const criteria = {};
-   if (applicableFor.type === "role" && value != 'all') {
+   if (applicableFor.type === "role" && applicableFor.value != 'all') {
       criteria.role_id = {
         [Op.in]: applicableFor.value.map((role_uuid) =>
           userRepository.getLiteralFrom("role", role_uuid, "uuid")
