@@ -12,7 +12,11 @@ module.exports = {
       underscored: true,
     },
     dialectOptions: {
-      useUTC: false, // set false for IST
+      useUTC: false,
+      ssl: {
+        require: true,
+        rejectUnauthorized: false,
+      },
     },
     timezone: "+05:30", // save dates in IST timezone
   },
@@ -47,6 +51,10 @@ module.exports = {
     },
     dialectOptions: {
       useUTC: false,
+      ssl: {
+        require: true,
+        rejectUnauthorized: false,
+      },
     },
     timezone: "+05:30",
   },

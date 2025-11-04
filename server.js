@@ -12,7 +12,13 @@ const cors = require("cors");
 const app = express();
 app.use(express.json({ limit: "50mb", extended: true }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
-app.use(cors());
+const allowedOrigins = [process.env.FRONTEND_URL, process.env.SSO_URL];
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
 
 require("./config/db-connection").checkConnection();
 
