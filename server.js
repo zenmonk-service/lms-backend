@@ -13,6 +13,7 @@ const app = express();
 app.use(express.json({ limit: "50mb", extended: true }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 const allowedOrigins = [process.env.FRONTEND_URL, process.env.SSO_URL];
+console.log('process.env.SSO_URL: ', process.env.SSO_URL);
 app.use(
   cors({
     origin: allowedOrigins,
