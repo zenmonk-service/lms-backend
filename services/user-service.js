@@ -79,6 +79,7 @@ exports.getFilteredUsers = async (payload) => {
     limit = 10,
     role_uuid,
   } = payload.query;
+  console.log('payload.query: ', payload.query);
 
   return userRepository.getFilteredUsers(
     {
