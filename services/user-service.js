@@ -1,11 +1,5 @@
-const { Op } = require("sequelize");
 const { setSchema } = require("../lib/schema");
 const { NotFoundError, UnauthorizedError } = require("../middleware/error");
-const db = require("../models");
-const { Paginator } = require("../repositories/common/pagination");
-const {
-  organizationRepository,
-} = require("../repositories/organization-repository");
 const {
   publicUserRepository,
 } = require("../repositories/public-user-repository");
@@ -30,6 +24,7 @@ exports.createUser = async (payload) => {
   if (!organization_id) {
     throw new Error(`Organization with uuid ${organizationUuid} not found`);
   }
+// first find that user already exists in public schema or not then create
 
     const user = await publicUserRepository.create(
       {
@@ -47,7 +42,7 @@ exports.createUser = async (payload) => {
 
     const role_id = await userRepository.getLiteralFrom(
       "role",
-      payload.body.role_uuid,
+      payload.body.role,
       "uuid"
     );
 
@@ -78,6 +73,7 @@ exports.getFilteredUsers = async (payload) => {
     page = 1,
     limit = 10,
     role_uuid,
+    search = "",
   } = payload.query;
 
   return userRepository.getFilteredUsers(
@@ -86,7 +82,7 @@ exports.getFilteredUsers = async (payload) => {
       status,
       role_uuid,
     },
-    { archive, page, limit }
+    { archive, page, limit, search }
   );
 };
 
