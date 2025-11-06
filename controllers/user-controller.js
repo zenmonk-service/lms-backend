@@ -22,6 +22,14 @@ exports.getFilteredUsers = async (req, res, next) => {
     }
 }
 
+exports.updateUser = async (req, res, next) => {
+    try {
+        await userService.updateUser(req);
+        res.status(HTTP_STATUS_CODE.ENUM.CREATED).json({ message: "User Updated successfully." });
+    } catch (error) {
+        next(error);
+    }
+}
 
 
 exports.listUserOrganizations = async (req, res, next) => {

@@ -10,7 +10,9 @@ const {
   publicUserRepository,
 } = require("../repositories/public-user-repository");
 const { userRepository } = require("../repositories/user-repository");
-const { transactionRepository } = require("../repositories/transaction-repository");
+const {
+  transactionRepository,
+} = require("../repositories/transaction-repository");
 
 exports.createUser = async (payload) => {
   const organizationUuid =
@@ -27,11 +29,12 @@ exports.createUser = async (payload) => {
       "uuid"
     );
 
-  if (!organization_id) {
-    throw new Error(`Organization with uuid ${organizationUuid} not found`);
-  }
+    if (!organization_id) {
+      throw new Error(`Organization with uuid ${organizationUuid} not found`);
+    }
 
-    const user = await publicUserRepository.create(
+    const user = await publicUserRepository.upsert(
+      { email: payload.body.email },
       {
         name: payload.body.name,
         email: payload.body.email,
@@ -43,7 +46,7 @@ exports.createUser = async (payload) => {
 
     await user.addOrganization(organization_id, { transaction });
 
-  setSchema(organizationUuid);
+    setSchema(organizationUuid);
 
     const role_id = await userRepository.getLiteralFrom(
       "role",
@@ -55,20 +58,19 @@ exports.createUser = async (payload) => {
       {
         ...payload.body,
         role_id,
-        user_id: user.user_id
+        user_id: user.user_id,
       },
       { transaction }
     );
 
-      await transactionRepository.commitTransaction(transaction);
+    await transactionRepository.commitTransaction(transaction);
 
     return user;
   } catch (error) {
-      await transactionRepository.rollbackTransaction(transaction);
+    await transactionRepository.rollbackTransaction(transaction);
     throw error;
   }
 };
-
 
 exports.getFilteredUsers = async (payload) => {
   let {
@@ -79,7 +81,7 @@ exports.getFilteredUsers = async (payload) => {
     limit = 10,
     role_uuid,
   } = payload.query;
-  console.log('payload.query: ', payload.query);
+  console.log("payload.query: ", payload.query);
 
   return userRepository.getFilteredUsers(
     {
@@ -129,4 +131,18 @@ exports.updatePassword = async (payload) => {
 
   await user.updatePassword(password);
   return user.save();
+};
+
+exports.updateUser = async (payload) => {
+  const { user_id } = payload.params;
+  const { name, email } = payload.body;
+  const payload = {};
+  if(name) payload.name= name;
+  if(email) payload.email= email;
+  
+  await userRepository.update({ user_id }, payload);
+
+  setSchema(process.env.DB_PUBLIC_SCHEMA);
+
+  await publicUserRepository.update({ user_id }, payload);
 };
