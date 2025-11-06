@@ -136,13 +136,13 @@ exports.updatePassword = async (payload) => {
 exports.updateUser = async (payload) => {
   const { user_id } = payload.params;
   const { name, email } = payload.body;
-  const payload = {};
-  if(name) payload.name= name;
-  if(email) payload.email= email;
+  const data = {};
+  if(name) data.name= name;
+  if(email) data.email= email;
   
-  await userRepository.update({ user_id }, payload);
+  await userRepository.update({ user_id }, data);
 
   setSchema(process.env.DB_PUBLIC_SCHEMA);
 
-  await publicUserRepository.update({ user_id }, payload);
+  await publicUserRepository.update({ user_id }, data);
 };
