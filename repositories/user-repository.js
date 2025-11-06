@@ -16,12 +16,7 @@ class UserRepository extends BaseRepository {
       {
         association: this.model.role,
       },
-      // {
-      //   association: this.model.personal_detail,
-      // },
-      // {
-      //   association: this.model.profile_image,
-      // },
+
     ];
     return include;
   }
@@ -43,18 +38,13 @@ class UserRepository extends BaseRepository {
     }
     if (archive) paranoid = false;
     const { offset, limit, page } = new Paginator(pageOption, limitOption);
-const include = [
-  {
-    association: this.model.role,
-    model: db.tenants.role.schema(getSchema()), 
-  },
-];
-    // if (role_uuid)
-    //   include.push({
-    //     association: this.model.organization_role,
-    //     where: { role_id: { [Op.eq]: this.getLiteralFrom("role", role_uuid) } },
-    //     attributes: [],
-    //   });
+    const include = [
+      {
+        association: this.model.role,
+        model: db.tenants.role.schema(getSchema()),
+      },
+    ];
+;
 
     const response = await this.model.findAndCountAll({
       where: criteria,
@@ -70,7 +60,6 @@ const include = [
       { include: countAssociation, paranoid }
     );
 
-    console.log("✌️response --->", response);
     return response;
   }
 
