@@ -5,7 +5,7 @@ const { HTTP_STATUS_CODE } = require("../lib/constants");
 exports.getFilteredLeaveRequests = async (req, res, next) => {
     try {
         const response = await leaveRequestService.getFilteredLeaveRequests(req);
-        if (!response.total) return res.status(HTTP_STATUS_CODE.ENUM.NO_CONTENT).json({ message: "No leave requests found." });
+        // if (!response.total) return res.status(HTTP_STATUS_CODE.ENUM.NO_CONTENT).json({ message: "No leave requests found." });
         res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
     } catch (err) {
         next(err);

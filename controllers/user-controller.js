@@ -1,5 +1,5 @@
 const { HTTP_STATUS_CODE } = require("../lib/constants");
-const { userService, organizationService } = require("../services");
+const { userService, organizationService, leaveRequestService } = require("../services");
 
 exports.createUser = async (req, res, next) => {
     try {
@@ -15,7 +15,6 @@ exports.getFilteredUsers = async (req, res, next) => {
     try {
         console.log("thi is testing for sso connection with backend");
         const response = await userService.getFilteredUsers(req);
-        if (!response.total) return res.status(HTTP_STATUS_CODE.ENUM.NO_CONTENT).json({ message: "No user found." });
         res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
     } catch (err) {
         next(err);
