@@ -21,10 +21,10 @@ exports.getFilteredLeaveTypes = async (payload) => {
     ...payload,
     repository: leaveTypeRepository,
   });
-  let { code, page = 1, limit = 10, order, order_column } = payload.query;
+  let { page = 1, limit = 10, order, order_column, search } = payload.query;
 
   return leaveTypeRepository.getFilteredLeaveTypes(
-    { code },
+    { search },
     { order_type: order, order_column, page, limit }
   );
 };
@@ -79,7 +79,7 @@ exports.getLeaveTypeById = async (payload) => {
 exports.updateLeaveTypeById = async (payload) => {
   const { leave_type_uuid } = payload.params;
   const leaveType = payload.body;
-  const [, [response]] = await leaveTypeRepository.updateLeaveTypeById(
+  const response = await leaveTypeRepository.updateLeaveTypeById(
     leave_type_uuid,
     leaveType
   );

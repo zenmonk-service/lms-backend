@@ -47,7 +47,7 @@ exports.createUser = async (payload) => {
 
     const role_id = await userRepository.getLiteralFrom(
       "role",
-      payload.body.role_uuid,
+      payload.body.role,
       "uuid"
     );
 

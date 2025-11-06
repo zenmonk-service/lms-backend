@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 const { getSchema } = require("../lib/schema");
 const db = require("../models");
 const { BaseRepository } = require("./base-repository");
@@ -10,13 +11,25 @@ class LeaveTypeRepository extends BaseRepository {
     });
   }
 
+  async updateLeaveTypeById(leave_type_uuid, leaveType) {
+    return this.model.update(leaveType, {
+      where: { uuid: leave_type_uuid },
+      returning: true,
+    });
+  }
+
   async getFilteredLeaveTypes(
-    { code },
+    { search },
     { order_type, order_column, page: pageOption, limit: limitOption }
   ) {
     const { offset, limit, page } = new Paginator(pageOption, limitOption);
     let criteria = {};
-    if (code) criteria.code = { [Op.iLike]: `%${code}%` };
+    if (search) {
+      criteria[Op.or] = [
+        { name: { [Op.iLike]: `%${search}%` } },
+        { code: { [Op.iLike]: `%${search}%` } },
+      ];
+    }
     const order = [[order_column, order_type]];
 
     const response = await this.findAndCountAll(
