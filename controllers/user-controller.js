@@ -1,5 +1,5 @@
 const { HTTP_STATUS_CODE } = require("../lib/constants");
-const { userService, organizationService } = require("../services");
+const { userService, organizationService, leaveRequestService } = require("../services");
 
 exports.createUser = async (req, res, next) => {
     try {
