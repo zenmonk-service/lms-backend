@@ -32,19 +32,17 @@ exports.createUser = async (payload) => {
     });
 
     if (!user) {
-       user = await publicUserRepository.create(
+      user = await publicUserRepository.create(
         {
-          name: payload.body.name,
           email: payload.body.email,
+          name: payload.body.name,
           password: payload.body.password,
           role: payload.body.role,
         },
         { transaction }
       );
-
     }
     await user.addOrganization(organization_id, { transaction });
-
     setSchema(organizationUuid);
 
     const role_id = await userRepository.getLiteralFrom(
@@ -134,17 +132,20 @@ exports.updatePassword = async (payload) => {
 };
 
 exports.updateUser = async (payload) => {
-  const { user_id } = payload.params;
-  const { name, email } = payload.body;
+  const { user_uuid } = payload.params;
+  const { name, email, role } = payload.body;
+  const role_id = await userRepository.getLiteralFrom("role", role, "uuid");
+
   const data = {};
   if (name) data.name = name;
   if (email) data.email = email;
+  if (role) data.role_id = role_id;
 
-  await userRepository.update({ user_id }, data);
+  await userRepository.update({ user_id: user_uuid }, data);
 
   setSchema(process.env.DB_PUBLIC_SCHEMA);
 
-  await publicUserRepository.update({ user_id }, data);
+  await publicUserRepository.update({ user_id: user_uuid }, data);
 };
 
 exports.getUserByEmail = async (payload) => {
