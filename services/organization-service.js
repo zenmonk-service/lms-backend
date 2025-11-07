@@ -59,7 +59,7 @@ exports.createOrganization = async (payload) => {
 };
 
 exports.listUserOrganizations = async (payload) => {
-  const { user_uuid } = payload.params;
+  const { user_id } = payload.params;
   const { search } = payload.query;
 
   const { offset, limit, page } = new Paginator(
@@ -79,7 +79,7 @@ exports.listUserOrganizations = async (payload) => {
     [
       {
         model: db.public.user,
-        where: { user_uuid },
+        where: { user_id },
         through: { attributes: [] },
         attributes: [],
       },
@@ -93,7 +93,7 @@ exports.listUserOrganizations = async (payload) => {
   response.total = await organizationRepository.count(where, [
     {
       model: db.public.user,
-      where: { user_uuid },
+      where: { user_id },
       through: { attributes: [] },
       attributes: [],
     },
