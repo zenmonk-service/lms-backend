@@ -2,6 +2,7 @@ const { Model } = require("sequelize");
 const { isValidUUID } = require("../../common/validator");
 const { cleanObject } = require("../../common/clean-object");
 const { AccrualPeriod } = require("./enum/accrual-period-enum");
+const { ConflictError } = require("../../../middleware/error");
 
 module.exports = (sequelize, DataTypes) => {
   class LeaveType extends Model {
@@ -36,6 +37,22 @@ module.exports = (sequelize, DataTypes) => {
         ...this.get(),
         id: undefined,
       };
+    }
+
+    isActive() {
+      return this.getDataValue("is_active");
+    }
+
+    activate() {
+      if (this.isActive())
+        throw new ConflictError("Leave Type is already activated.");
+      this.setDataValue("is_active", true);
+    }
+
+    deactivate() {
+      if (!this.isActive())
+        throw new ConflictError("Leave Type is already deactivated.");
+      this.setDataValue("is_active", false);
     }
   }
 
@@ -115,10 +132,7 @@ module.exports = (sequelize, DataTypes) => {
             throw new Error("Applicable for should be a object.");
           this.setDataValue(
             "applicable_for",
-            cleanObject(value, [
-              "type",
-              "value",
-            ])
+            cleanObject(value, ["type", "value"])
           );
         },
         validate: {
@@ -196,6 +210,11 @@ module.exports = (sequelize, DataTypes) => {
               );
           },
         },
+      },
+      is_active: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
       },
     },
     {

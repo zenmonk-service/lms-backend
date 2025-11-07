@@ -59,7 +59,7 @@ exports.createOrganization = async (payload) => {
 };
 
 exports.listUserOrganizations = async (payload) => {
-  const { user_id } = payload.params;
+  const { user_uuid } = payload.params;
   const { search } = payload.query;
 
   const { offset, limit, page } = new Paginator(
@@ -79,7 +79,7 @@ exports.listUserOrganizations = async (payload) => {
     [
       {
         model: db.public.user,
-        where: { user_id },
+        where: { user_uuid },
         through: { attributes: [] },
         attributes: [],
       },
@@ -93,7 +93,7 @@ exports.listUserOrganizations = async (payload) => {
   response.total = await organizationRepository.count(where, [
     {
       model: db.public.user,
-      where: { user_id },
+      where: { user_uuid },
       through: { attributes: [] },
       attributes: [],
     },
@@ -180,4 +180,30 @@ exports.getFilteredOrganizations = async (payload) => {
   response.total = await organizationRepository.count(where, []);
 
   return response;
+};
+
+exports.activateOrganization = async (payload) => {
+  const { organization_uuid } = payload.params;
+
+  const organization = await organizationRepository.findOne({
+    uuid: organization_uuid,
+  });
+  if (!organization) throw new NotFoundError("Organization not found");
+
+  organization.activate();
+
+  return organization.save();
+};
+
+exports.deactivateOrganization = async (payload) => {
+  const { organization_uuid } = payload.params;
+
+  const organization = await organizationRepository.findOne({
+    uuid: organization_uuid,
+  });
+  if (!organization) throw new NotFoundError("Organization not found");
+
+  organization.deactivate();
+
+  return organization.save();
 };

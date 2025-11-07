@@ -15,6 +15,7 @@ const {
 const {
   validatingQueryParameters,
 } = require("../lib/validate-query-parameters");
+const { NotFoundError } = require("../middleware/error");
 
 exports.getFilteredLeaveTypes = async (payload) => {
   payload = await validatingQueryParameters({
@@ -85,3 +86,30 @@ exports.updateLeaveTypeById = async (payload) => {
   );
   return response;
 };
+
+exports.activateLeaveType = async (payload) => {
+  const { leave_type_uuid } = payload.params;
+
+  const leaveType = await leaveTypeRepository.findOne({
+    uuid: leave_type_uuid,
+  });
+  if (!leaveType) throw new NotFoundError("Leave Type not found");
+
+  leaveType.activate();
+
+  return leaveType.save();
+};
+
+exports.deactivateLeaveType = async (payload) => {
+  const { leave_type_uuid } = payload.params;
+
+  const leaveType = await leaveTypeRepository.findOne({
+    uuid: leave_type_uuid,
+  });
+  if (!leaveType) throw new NotFoundError("Leave Type not found");
+
+  leaveType.deactivate();
+
+  return leaveType.save();
+};
+

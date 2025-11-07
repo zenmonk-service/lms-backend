@@ -1,7 +1,5 @@
 "use strict";
 
-const { Status } = require("../../models/common/status-enum");
-
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, DataTypes, schema) {
@@ -32,11 +30,6 @@ module.exports = {
           type: DataTypes.INTEGER,
           allowNull: false,
           defaultValue: 3,
-        },
-        status: {
-          type: DataTypes.ENUM(Status.getValues()),
-          allowNull: false,
-          defaultValue: Status.ENUM.ACTIVE,
         },
         createdAt: {
           type: DataTypes.DATE,

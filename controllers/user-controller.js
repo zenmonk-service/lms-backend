@@ -133,3 +133,21 @@ exports.getUserByEmail = async (req, res, next) => {
     next(error);
   }
 };
+
+exports.activateUser = async (req, res, next) => {
+    try {
+        await userService.activateUser(req);
+        res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "User activated successfully." });
+    } catch (err) {
+        next(err);
+    }
+}
+
+exports.deactivateUser = async (req, res, next) => {
+    try {
+        await userService.deactivateUser(req);
+        res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "User deactivated successfully." });
+    } catch (err) {
+        next(err);
+    }
+}

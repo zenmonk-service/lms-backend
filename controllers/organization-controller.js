@@ -44,3 +44,21 @@ exports.loggedInOrganization = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.activateOrganization = async (req, res, next) => {
+  try {
+      await organizationService.activateOrganization(req);
+      res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "Organization activated successfully." });
+  } catch (err) {
+      next(err);
+  }
+}
+
+exports.deactivateOrganization= async (req, res, next) => {
+  try {
+      await organizationService.deactivateOrganization(req);
+      res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "Organization deactivated successfully." });
+  } catch (err) {
+      next(err);
+  }
+}

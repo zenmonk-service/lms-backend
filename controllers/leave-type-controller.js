@@ -41,3 +41,21 @@ exports.updateLeaveTypeById = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.activateLeaveType = async (req, res, next) => {
+  try {
+      await leaveTypeService.activateLeaveType(req);
+      res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "Leave Type activated successfully." });
+  } catch (err) {
+      next(err);
+  }
+}
+
+exports.deactivateLeaveType= async (req, res, next) => {
+  try {
+      await leaveTypeService.deactivateLeaveType(req);
+      res.status(HTTP_STATUS_CODE.ENUM.OK).json({ message: "Leave Type deactivated successfully." });
+  } catch (err) {
+      next(err);
+  }
+}

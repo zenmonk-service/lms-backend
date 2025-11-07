@@ -1,5 +1,7 @@
 "use strict";
 
+const { PublicUserRole } = require('../../models/public/user/public-user-role-enum');
+
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, DataTypes) {
@@ -29,8 +31,13 @@ module.exports = {
         allowNull: false,
       },
       role: {
-        type: DataTypes.STRING,
+          type: DataTypes.ENUM(PublicUserRole.getValues()),
+          allowNull: false,
+      },
+      is_active: {
+        type: DataTypes.BOOLEAN,
         allowNull: false,
+        defaultValue: true,
       },
       createdAt: {
         type: DataTypes.DATE,

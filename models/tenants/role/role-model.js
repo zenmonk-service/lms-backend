@@ -1,5 +1,4 @@
   const { Model } = require("sequelize");
-  const { Status } = require("../../common/status-enum");
 
 module.exports = (sequelize, DataTypes) => {
   class Role extends Model {
@@ -23,9 +22,6 @@ module.exports = (sequelize, DataTypes) => {
           id: undefined,
           role_level: undefined,
         };
-      }
-      isActive() {
-        return this.getDataValue("status") == Status.ENUM.ACTIVE;
       }
     }
 

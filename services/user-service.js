@@ -42,8 +42,8 @@ exports.createUser = async (payload) => {
         { transaction }
       );
 
-      await user.addOrganization(organization_id, { transaction });
     }
+    await user.addOrganization(organization_id, { transaction });
 
     setSchema(organizationUuid);
 
@@ -156,3 +156,27 @@ exports.getUserByEmail = async (payload) => {
 
   return publicUserRepository.findOne({ email });
 };
+
+exports.activateUser = async (payload) => {
+    const { user_uuid } = payload.params
+
+    const user = await publicUserRepository.findOne({user_id:  user_uuid})
+
+    if (!user) throw new NotFoundError("User not found", "User with provided uuid not found")
+
+    user.activate();
+
+    return user.save();
+}
+
+exports.deactivateUser = async (payload) => {
+    const { user_uuid } = payload.params
+
+    const user = await publicUserRepository.findOne({user_id: user_uuid})
+
+    if (!user) throw new NotFoundError("User not found", "User with provided uuid not found")
+
+    user.deactivate();
+
+    return user.save();
+}

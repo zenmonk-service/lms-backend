@@ -11,4 +11,14 @@ router
   .get(leaveTypeControllers.getLeaveTypeById)
   .put(leaveTypeControllers.updateLeaveTypeById);
 
+router.patch(
+  "/:leave_type_uuid/activate",
+  leaveTypeControllers.activateLeaveType
+);
+
+router.patch(
+  "/:leave_type_uuid/deactivate",
+  leaveTypeControllers.deactivateLeaveType
+);
+
 module.exports = router;

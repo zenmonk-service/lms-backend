@@ -1,6 +1,8 @@
 const { Model } = require("sequelize");
 const { isValidUUID } = require("../../common/validator");
 const bcrypt = require("bcrypt");
+const { ConflictError } = require("../../../middleware/error");
+const { PublicUserRole } = require("./public-user-role-enum");
 
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
@@ -18,6 +20,22 @@ module.exports = (sequelize, DataTypes) => {
 
     updatePassword(password) {
       this.setDataValue("password", password);
+    }
+
+    isActive() {
+      return this.getDataValue("is_active");
+    }
+
+    activate() {
+      if (this.isActive())
+        throw new ConflictError("User is already activated.");
+      this.setDataValue("is_active", true);
+    }
+
+    deactivate() {
+      if (!this.isActive())
+        throw new ConflictError("User is already deactivated.");
+      this.setDataValue("is_active", false);
     }
   }
   User.init(
@@ -88,8 +106,21 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
       role: {
-        type: DataTypes.STRING,
+        type: DataTypes.ENUM(PublicUserRole.getValues()),
         allowNull: false,
+        validate: {
+          notNull: {
+            msg: "Role is required.",
+          },
+          notEmpty: {
+            msg: "Role is required.",
+          },
+        },
+      },
+      is_active: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
       },
     },
     {
