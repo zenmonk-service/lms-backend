@@ -9,7 +9,8 @@ const adminUser = {
   name: "admin",
   email: "admin@admin.in",
   password: "admin",
-  role: 'a3b1c6d4-5f27-4e1a-8b3c-9d0f12345678',
+  role: "admin",
+  role_uuid: 'a3b1c6d4-5f27-4e1a-8b3c-9d0f12345678',
   created_at: new Date(),
   updated_at: new Date(),
 };
@@ -19,7 +20,7 @@ const superAdminUser = {
   name: "super-admin",
   email: "superadmin@superadmin.in",
   password: "superadmin",
-  role: "super-admin",
+  role: "superadmin",
   created_at: new Date(),
   updated_at: new Date(),
 };

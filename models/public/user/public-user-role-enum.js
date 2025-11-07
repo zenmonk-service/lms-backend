@@ -1,4 +1,4 @@
-import { ENUM } from "../../../lib/enum";
+const { ENUM } = require("../../../lib/enum");
 
 class PublicUserRole extends ENUM {
   static ENUM = {
@@ -6,3 +6,4 @@ class PublicUserRole extends ENUM {
     USER: "user",
   };
 }
+exports.PublicUserRole = PublicUserRole;

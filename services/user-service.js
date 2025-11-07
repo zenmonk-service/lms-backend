@@ -27,24 +27,29 @@ exports.createUser = async (payload) => {
       throw new Error(`Organization with uuid ${organizationUuid} not found`);
     }
 
-    const user = await publicUserRepository.upsert(
-      { email: payload.body.email },
-      {
-        name: payload.body.name,
-        email: payload.body.email,
-        password: payload.body.password,
-        role: payload.body.role,
-      },
-      { transaction }
-    );
+    let user = await publicUserRepository.findOne({
+      email: payload.body.email,
+    });
 
-    await user.addOrganization(organization_id, { transaction });
+    if (!user) {
+       user = await publicUserRepository.create(
+        {
+          name: payload.body.name,
+          email: payload.body.email,
+          password: payload.body.password,
+          role: payload.body.role,
+        },
+        { transaction }
+      );
+
+      await user.addOrganization(organization_id, { transaction });
+    }
 
     setSchema(organizationUuid);
 
     const role_id = await userRepository.getLiteralFrom(
       "role",
-      payload.body.role,
+      payload.body.role_uuid,
       "uuid"
     );
 
@@ -132,12 +137,22 @@ exports.updateUser = async (payload) => {
   const { user_id } = payload.params;
   const { name, email } = payload.body;
   const data = {};
-  if(name) data.name= name;
-  if(email) data.email= email;
-  
+  if (name) data.name = name;
+  if (email) data.email = email;
+
   await userRepository.update({ user_id }, data);
 
   setSchema(process.env.DB_PUBLIC_SCHEMA);
 
   await publicUserRepository.update({ user_id }, data);
+};
+
+exports.getUserByEmail = async (payload) => {
+  const { email } = payload.query;
+  if (!email) {
+    return res.status(400).json({ message: "Email is required" });
+  }
+  setSchema(process.env.DB_PUBLIC_SCHEMA);
+
+  return publicUserRepository.findOne({ email });
 };
