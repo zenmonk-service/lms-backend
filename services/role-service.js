@@ -9,13 +9,18 @@ const {
 const { validatingQueryParameters } = require("../lib/validate-query-parameters");
 const { roleRepository } = require("../repositories/role-repository");
 
-
 exports.getFilteredRoles = async (payload) => {
-  payload = await validatingQueryParameters({...payload,repository: roleRepository});
-  let { page = 1, limit = 10, order, order_column } = payload.query;
+  payload = await validatingQueryParameters({
+    ...payload,
+    repository: roleRepository,
+  });
+  let { page = 1, limit = 10, search = "" } = payload.query;
 
- return await roleRepository.findAll({});
-
+  return await roleRepository.getFilteredRoles({
+    page,
+    limit,
+    search,
+  });
 };
 
 exports.createRole = async (payload) => {

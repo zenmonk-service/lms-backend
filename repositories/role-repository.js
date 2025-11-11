@@ -13,22 +13,19 @@ class RoleRepository extends BaseRepository {
     });
   }
 
-  async getFilteredRoles({
-    order_type,
-    order_column,
-    page: pageOption,
-    limit: limitOption,
-  }) {
+  async getFilteredRoles({ page: pageOption, limit: limitOption , search}) {
     let criteria = {};
+    if (search) {
+      criteria = {
+        ...criteria,
+        [Op.or]: [
+          { name: { [Op.iLike]: `%${search}%` } },
+          { description: { [Op.iLike]: `%${search}%` } },
+        ],
+      };
+    }
     const { offset, limit, page } = new Paginator(pageOption, limitOption);
-    const order = [[order_column, order_type]];
-    const response = await this.findAndCountAll(
-      criteria,
-      [],
-      offset,
-      limit,
-      order
-    );
+    const response = await this.findAndCountAll(criteria, [], offset, limit);
     response.current_page = page + 1;
     response.per_page = limit;
     response.total = await this.count();
