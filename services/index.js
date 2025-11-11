@@ -4,4 +4,5 @@ module.exports = {
   leaveRequestService: require('./leave-request-service'),
   leaveTypeService: require("./leave-type-service"),
   roleService: require("./role-service"),
+  permissionService: require('./permission-service')
 };

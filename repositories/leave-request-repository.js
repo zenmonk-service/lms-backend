@@ -12,7 +12,15 @@ class LeaveRequestRepository extends BaseRepository {
   }
 
   async getFilteredLeaveRequests(
-    { user_uuid, leave_type_uuid, manager_uuid, date, date_range, status },
+    {
+      user_uuid,
+      leave_type_uuid,
+      manager_uuid,
+      managers,
+      date,
+      date_range,
+      status,
+    },
     { archive, page: pageOption, limit: limitOption }
   ) {
     let criteria = {};
@@ -24,11 +32,18 @@ class LeaveRequestRepository extends BaseRepository {
 
     if (status) criteria.status = { [Op.eq]: status };
     if (date) criteria.start_date = { [Op.eq]: date };
+    console.log('date: ', date);
     if (date_range) criteria.start_date = { [Op.between]: date_range };
+    console.log('date_range: ', date_range);
     if (leave_type_uuid) leaveTypeCriteria.uuid = { [Op.eq]: leave_type_uuid };
-    if (manager_uuid) managerCriteria.user_id = { [Op.eq]: manager_uuid };
     if (user_uuid) userCriteria.user_id = { [Op.eq]: user_uuid };
     if (archive) paranoid = false;
+
+    if (Array.isArray(managers) && managers.length > 0) {
+      managerCriteria.user_id = { [Op.in]: managers };
+    } else if (manager_uuid) {
+      managerCriteria.user_id = { [Op.eq]: manager_uuid };
+    }
 
     const include = [];
 
