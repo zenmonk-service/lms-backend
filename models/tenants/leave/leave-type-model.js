@@ -117,12 +117,13 @@ module.exports = (sequelize, DataTypes) => {
         },
       },
       description: {
-        type: DataTypes.STRING,
+        type: DataTypes.TEXT,
         allowNull: true,
         set(value) {
           this.setDataValue("description", value?.trim() || null);
         },
       },
+
       applicable_for: {
         type: DataTypes.JSONB,
         allowNull: true,

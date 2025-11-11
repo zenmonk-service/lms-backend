@@ -7,10 +7,19 @@ const { userRepository } = require("../repositories/user-repository");
 const {
   transactionRepository,
 } = require("../repositories/transaction-repository");
+const {
+  leaveTypeRepository,
+} = require("../repositories/leave-type-repository");
+const {
+  leaveBalanceRepository,
+} = require("../repositories/leave-balance-repository");
+const { Op } = require("sequelize");
+const { sequelize } = require("../config/db-connection");
 
 exports.createUser = async (payload) => {
   const organizationUuid =
-    payload.params.organization_uuid || payload.headers["org_uuid"];
+  payload.params.organization_uuid || payload.headers["org_uuid"];
+  console.log('organizationUuid: ', organizationUuid);
 
   const transaction = await transactionRepository.startTransaction();
 
@@ -22,6 +31,7 @@ exports.createUser = async (payload) => {
       organizationUuid,
       "uuid"
     );
+    // console.log('organization_id: ', organization_id);
 
     if (!organization_id) {
       throw new Error(`Organization with uuid ${organizationUuid} not found`);
@@ -43,6 +53,7 @@ exports.createUser = async (payload) => {
       );
     }
     await user.addOrganization(organization_id, { transaction });
+    console.log('user: ', user);
     setSchema(organizationUuid);
 
     const role_id = await userRepository.getLiteralFrom(
@@ -51,7 +62,7 @@ exports.createUser = async (payload) => {
       "uuid"
     );
 
-    await userRepository.create(
+    user = await userRepository.create(
       {
         ...payload.body,
         role_id,
@@ -59,6 +70,28 @@ exports.createUser = async (payload) => {
       },
       { transaction }
     );
+
+    const leaveTypes = await leaveTypeRepository.findAll({
+      [Op.and]: [
+        {
+          applicable_for: {
+            type: "role",
+          },
+        },
+        sequelize.literal(
+          `'${payload.body.role_uuid}' = ANY (SELECT jsonb_array_elements_text("applicable_for"->'value'))`
+        ),
+      ],
+    });
+    console.log('leaveTypes: ', leaveTypes);
+    const leaveBalancesPayload = leaveTypes.map((leaveType) => ({
+      user_id: user.id,
+      leave_type_id: leaveType.id,
+      balance: leaveType.getLeaveCount(),
+      leaves_allocated: leaveType.getLeaveCount(),
+    }));
+
+    await leaveBalanceRepository.bulkCreate(leaveBalancesPayload, {transaction});
 
     await transactionRepository.commitTransaction(transaction);
 
@@ -79,7 +112,6 @@ exports.getFilteredUsers = async (payload) => {
     role_uuid,
     search = "",
   } = payload.query;
-  console.log("payload.query: ", payload.query);
 
   return userRepository.getFilteredUsers(
     {
@@ -159,25 +191,33 @@ exports.getUserByEmail = async (payload) => {
 };
 
 exports.activateUser = async (payload) => {
-    const { user_uuid } = payload.params
+  const { user_uuid } = payload.params;
 
-    const user = await publicUserRepository.findOne({user_id:  user_uuid})
+  const user = await publicUserRepository.findOne({ user_id: user_uuid });
 
-    if (!user) throw new NotFoundError("User not found", "User with provided uuid not found")
+  if (!user)
+    throw new NotFoundError(
+      "User not found",
+      "User with provided uuid not found"
+    );
 
-    user.activate();
+  user.activate();
 
-    return user.save();
-}
+  return user.save();
+};
 
 exports.deactivateUser = async (payload) => {
-    const { user_uuid } = payload.params
+  const { user_uuid } = payload.params;
 
-    const user = await publicUserRepository.findOne({user_id: user_uuid})
+  const user = await publicUserRepository.findOne({ user_id: user_uuid });
 
-    if (!user) throw new NotFoundError("User not found", "User with provided uuid not found")
+  if (!user)
+    throw new NotFoundError(
+      "User not found",
+      "User with provided uuid not found"
+    );
 
-    user.deactivate();
+  user.deactivate();
 
-    return user.save();
-}
+  return user.save();
+};

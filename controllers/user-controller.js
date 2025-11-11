@@ -12,13 +12,13 @@ exports.createUser = async (req, res, next) => {
       .status(HTTP_STATUS_CODE.ENUM.CREATED)
       .json({ message: "User created successfully." });
   } catch (error) {
+    console.log('error: ', error);
     next(error);
   }
 };
 
 exports.getFilteredUsers = async (req, res, next) => {
   try {
-    console.log("thi is testing for sso connection with backend");
     const response = await userService.getFilteredUsers(req);
     res.status(HTTP_STATUS_CODE.ENUM.OK).json(response);
   } catch (err) {

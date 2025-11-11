@@ -28,7 +28,7 @@ module.exports = {
           unique: "unique_index",
         },
         description: {
-          type: DataTypes.STRING,
+          type: DataTypes.TEXT,
           allowNull: true,
         },
 
