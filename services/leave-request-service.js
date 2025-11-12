@@ -19,6 +19,7 @@ const {
 } = require("../repositories/transaction-repository");
 const { Op } = require("sequelize");
 const { LeaveRequestStatus } = require("../models/tenants/leave/enum/leave-request-status-enum");
+const { userRepository } = require("../repositories/user-repository");
 
 exports.validatingQueryParameters = async (payload) => {
   let {
@@ -451,8 +452,8 @@ exports.rejectLeaveRequest = async (payload) => {
 };
 
 exports.deleteLeaveRequest = async (payload) => {
-  const { leave_request_uuid } = payload.params;
-  const user = payload.user;
+  const { leave_request_uuid, user_uuid} = payload.params;
+  const user = await userRepository.findOne({user_id: user_uuid});
 
   const leaveRequest = await leaveRequestRepository.getLeaveRequestByUUID(
     leave_request_uuid
