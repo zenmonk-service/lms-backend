@@ -28,6 +28,8 @@ exports.validatingQueryParameters = async (payload) => {
     date,
     start_date,
     end_date,
+    date_range,
+    managers,
     status,
     archive = false,
   } = payload.query;
@@ -62,6 +64,11 @@ exports.validatingQueryParameters = async (payload) => {
   if (end_date) payload.query.end_date = new Date(end_date);
   else payload.query.end_date = new Date(+new Date().getFullYear() + 1, 0, 1);
 
+  if(date_range && !Array.isArray(date_range) && date_range.length != 2) 
+    throw new BadRequestError(
+      "Invalid date_range.",
+      "Date range must include start date and end date."
+    );
   if (user_uuid && !isValidUUID(user_uuid))
     throw new BadRequestError(
       "Invalid user uuid.",
@@ -95,6 +102,7 @@ exports.getFilteredLeaveRequests = async (payload) => {
     user_uuid,
     leave_type_uuid,
     manager_uuid,
+    managers,
     date,
     date_range,
     status,
@@ -108,6 +116,7 @@ exports.getFilteredLeaveRequests = async (payload) => {
       user_uuid,
       leave_type_uuid,
       manager_uuid,
+      managers,
       date,
       date_range,
       status,

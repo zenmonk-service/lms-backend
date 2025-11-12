@@ -13,7 +13,7 @@ class RoleRepository extends BaseRepository {
     });
   }
 
-  async getFilteredRoles({ page: pageOption, limit: limitOption , search}) {
+  async getFilteredRoles({ page: pageOption, limit: limitOption, search }) {
     let criteria = {};
     if (search) {
       criteria = {
@@ -68,18 +68,6 @@ class RoleRepository extends BaseRepository {
       null,
       options
     );
-  }
-
-  async getRoleByCriteria({ organization_role_id }, transaction) {
-    const criteria = {};
-    const include = [];
-    if (organization_role_id) {
-      include.push({
-        association: db.role.organization_roles,
-        where: { id: organization_role_id },
-      });
-    }
-    return this.findOne(criteria, include, undefined, undefined, transaction);
   }
 
   async updateRoleById(roleUUID, payload) {
