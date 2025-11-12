@@ -73,7 +73,7 @@ module.exports = (sequelize, DataTypes) => {
         cancel(user) {
             if (this.isCancelled()) throw new ConflictError({ message: `Leave Request is already ${this.getDataValue("status")}` })
             if (this.isApproved() || this.isRejected()) throw new ForbiddenError({ message: `Leave Request is ${this.getDataValue("status")}` })
-            if (this.user.user_id !== user.user_id) throw new ForbiddenError({ message: "You are not authorized to perform this action." })
+            if (this.user_id !== user.id) throw new ForbiddenError({ message: "You are not authorized to perform this action." })
             this.setDataValue("status", LeaveRequestStatus.ENUM.CANCELLED)
         }
         toJSON() {

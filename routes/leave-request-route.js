@@ -7,8 +7,8 @@ router.route("/").get(leaveRequestControllers.getFilteredLeaveRequests);
 router
   .route("/:leave_request_uuid")
   .get(leaveRequestControllers.getLeaveRequestByUUID)
-  .put(leaveRequestControllers.updateLeaveRequest);
-// .delete(leaveRequestControllers.deleteLeaveRequest)
+  .put(leaveRequestControllers.updateLeaveRequest)
+.delete(leaveRequestControllers.deleteLeaveRequest)
 
 router.patch(
   "/:leave_request_uuid/approve",

@@ -186,6 +186,7 @@ class LeaveRequestRepository extends BaseRepository {
       reason,
       type,
       managers,
+      range
     } = payload;
 
     const leaveRequest = {
@@ -195,6 +196,7 @@ class LeaveRequestRepository extends BaseRepository {
       end_date,
       reason,
       type,
+      range,
       leave_duration: this.model.calculateLeaveDuration(payload),
     };
     return this.update(criteria, leaveRequest, [], transaction);
