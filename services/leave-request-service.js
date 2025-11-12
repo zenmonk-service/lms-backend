@@ -286,7 +286,7 @@ exports.updateLeaveRequest = async (payload) => {
     });
 
     await leaveRequestManagerRepository.bulkCreate(leaveRequestManagers, {
-      ...options,
+      transaction,
       ignoreDuplicates: true,
     });
 
