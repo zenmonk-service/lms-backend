@@ -18,7 +18,7 @@ exports.getFilteredRoles = async (payload) => {
     ...payload,
     repository: roleRepository,
   });
-  let { page = 1, limit = 10, search = "" } = payload.query;
+  let { page = 1, limit , search = "" } = payload.query;
 
   return await roleRepository.getFilteredRoles({
     page,

@@ -13,24 +13,34 @@ class RoleRepository extends BaseRepository {
     });
   }
 
-  async getFilteredRoles({ page: pageOption, limit: limitOption, search }) {
-    let criteria = {};
-    if (search) {
-      criteria = {
-        ...criteria,
-        [Op.or]: [
-          { name: { [Op.iLike]: `%${search}%` } },
-          { description: { [Op.iLike]: `%${search}%` } },
-        ],
-      };
-    }
+ async getFilteredRoles({ page: pageOption, limit: limitOption, search }) {
+  let criteria = {};
+  if (search) {
+    criteria = {
+      ...criteria,
+      [Op.or]: [
+        { name: { [Op.iLike]: `%${search}%` } },
+        { description: { [Op.iLike]: `%${search}%` } },
+      ],
+    };
+  }
+
+  let response ={
+    rows: [],
+  };
+  if (!pageOption || !limitOption) {
+    response.rows = await this.findAll(criteria, []);
+    response.current_page = 1;
+    response.per_page = response.count;
+  } else {
     const { offset, limit, page } = new Paginator(pageOption, limitOption);
-    const response = await this.findAndCountAll(criteria, [], offset, limit);
+    response = await this.findAndCountAll(criteria, [], offset, limit);
     response.current_page = page + 1;
     response.per_page = limit;
-    response.total = await this.count();
-    return response;
   }
+  response.total = await this.count();
+  return response;
+}
 
   async createRole(payload) {
     const { name, description } = payload;
