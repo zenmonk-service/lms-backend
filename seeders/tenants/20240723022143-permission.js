@@ -176,7 +176,7 @@ module.exports = {
         action: Action.ENUM.READ,
         tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
       },
-            {
+      {
         name: "Leave Request Management",
         description: "Create leave requests",
         action: Action.ENUM.CREATE,
@@ -186,6 +186,12 @@ module.exports = {
         name: "Leave Request Management",
         description: "Update leave requests",
         action: Action.ENUM.UPDATE,
+        tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
+      },
+      {
+        name: "Leave Request Management",
+        description: "Approve/Reject/Recommend leave requests",
+        action: Action.ENUM.APPROVE,
         tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
       },
 

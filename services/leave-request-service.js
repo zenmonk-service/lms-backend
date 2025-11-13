@@ -18,7 +18,9 @@ const {
   transactionRepository,
 } = require("../repositories/transaction-repository");
 const { Op } = require("sequelize");
-const { LeaveRequestStatus } = require("../models/tenants/leave/enum/leave-request-status-enum");
+const {
+  LeaveRequestStatus,
+} = require("../models/tenants/leave/enum/leave-request-status-enum");
 const { userRepository } = require("../repositories/user-repository");
 
 exports.validatingQueryParameters = async (payload) => {
@@ -35,11 +37,9 @@ exports.validatingQueryParameters = async (payload) => {
     archive = false,
   } = payload.query;
 
-  // Convert archive string to a boolean
   if (archive === "true" || archive === true) payload.query.archive = true;
   else payload.query.archive = false;
 
-  // Convert date string to a date object
   if (date && !isValidDate(date))
     throw new BadRequestError(
       "Invalid date.",
@@ -47,7 +47,6 @@ exports.validatingQueryParameters = async (payload) => {
     );
   if (date) payload.query.date = new Date(date);
 
-  // Convert start_date string to a date object
   if (start_date && !isValidDate(start_date))
     throw new BadRequestError(
       "Invalid start date.",
@@ -56,7 +55,6 @@ exports.validatingQueryParameters = async (payload) => {
   if (start_date) payload.query.start_date = new Date(start_date);
   else payload.query.start_date = new Date(new Date().getFullYear(), 0, 1);
 
-  // Convert end_date string to a date object
   if (end_date && !isValidDate(end_date))
     throw new BadRequestError(
       "Invalid end date.",
@@ -65,7 +63,7 @@ exports.validatingQueryParameters = async (payload) => {
   if (end_date) payload.query.end_date = new Date(end_date);
   else payload.query.end_date = new Date(+new Date().getFullYear() + 1, 0, 1);
 
-  if(date_range && !Array.isArray(date_range) && date_range.length != 2) 
+  if (date_range && !Array.isArray(date_range) && date_range.length != 2)
     throw new BadRequestError(
       "Invalid date_range.",
       "Date range must include start date and end date."
@@ -130,11 +128,14 @@ exports.createLeaveRequest = async (payload) => {
   const leaveType = await leaveTypeRepository.findOne({
     uuid: payload.body.leave_type_uuid,
   });
-  const userId = await leaveRequestRepository.getLiteralFrom(
-    "user",
-    payload.body.user_uuid,
-    "user_id"
-  );
+  if (!leaveType.isActive()) throw new ForbiddenError("Leave Type is currently inactive.");
+
+  const user = await userRepository.findOne({
+    user_id: payload.body.user_uuid,
+  });
+
+  if (!user.isActive()) throw new ForbiddenError("User is currently inactive.");
+
   const leaveTypeId = await leaveRequestRepository.getLiteralFrom(
     "leave_type",
     payload.body.leave_type_uuid,
@@ -142,7 +143,7 @@ exports.createLeaveRequest = async (payload) => {
   );
 
   const leaveBalance = await leaveBalanceRepository.findOne({
-    user_id: { [Op.eq]: userId },
+    user_id: { [Op.eq]: user.id },
     leave_type_id: {
       [Op.eq]: leaveTypeId,
     },
@@ -189,7 +190,7 @@ exports.createLeaveRequest = async (payload) => {
 
   return leaveRequestRepository.createLeaveRequest({
     ...payload.body,
-    user_id: userId,
+    user_id: user.id,
     leave_type_id: leaveTypeId,
   });
 };
@@ -452,8 +453,8 @@ exports.rejectLeaveRequest = async (payload) => {
 };
 
 exports.deleteLeaveRequest = async (payload) => {
-  const { leave_request_uuid, user_uuid} = payload.params;
-  const user = await userRepository.findOne({user_id: user_uuid});
+  const { leave_request_uuid, user_uuid } = payload.params;
+  const user = await userRepository.findOne({ user_id: user_uuid });
 
   const leaveRequest = await leaveRequestRepository.getLeaveRequestByUUID(
     leave_request_uuid
