@@ -38,32 +38,6 @@ module.exports = {
         tag: Permission.ENUM.USER_MANAGEMENT,
       },
 
-      // ------------------ User Leave Management ------------------
-      {
-        name: "User Leave Management",
-        description: "Read leave requests",
-        action: Action.ENUM.READ,
-        tag: Permission.ENUM.USER_LEAVE_MANAGEMENT,
-      },
-      {
-        name: "User Leave Management",
-        description: "Create leave requests",
-        action: Action.ENUM.CREATE,
-        tag: Permission.ENUM.USER_LEAVE_MANAGEMENT,
-      },
-      {
-        name: "User Leave Management",
-        description: "Update leave requests",
-        action: Action.ENUM.UPDATE,
-        tag: Permission.ENUM.USER_LEAVE_MANAGEMENT,
-      },
-      {
-        name: "User Leave Management",
-        description: "Delete leave requests",
-        action: Action.ENUM.DELETE,
-        tag: Permission.ENUM.USER_LEAVE_MANAGEMENT,
-      },
-
       // ------------------ User Attendance Management ------------------
       // {
       //   name: "User Attendance Management",
@@ -91,12 +65,12 @@ module.exports = {
       // },
 
       // ------------------ Organization Management ------------------
-      {
-        name: "Organization Management",
-        description: "Update organization",
-        action: Action.ENUM.UPDATE,
-        tag: Permission.ENUM.ORGANIZATION_MANAGEMENT,
-      },
+      // {
+      //   name: "Organization Management",
+      //   description: "Update organization",
+      //   action: Action.ENUM.UPDATE,
+      //   tag: Permission.ENUM.ORGANIZATION_MANAGEMENT,
+      // },
 
       // ------------------ Organization Holiday Management ------------------
       // {
@@ -149,19 +123,6 @@ module.exports = {
         action: Action.ENUM.UPDATE,
         tag: Permission.ENUM.ROLE_MANAGEMENT,
       },
-      {
-        name: "Role Management",
-        description: "Activate role",
-        action: Action.ENUM.ACTIVATE,
-        tag: Permission.ENUM.ROLE_MANAGEMENT,
-      },
-      {
-        name: "Role Management",
-        description: "Deactivate role",
-        action: Action.ENUM.DEACTIVATE,
-        tag: Permission.ENUM.ROLE_MANAGEMENT,
-      },
-
       // ------------------ Leave Type Management ------------------
       {
         name: "Leave Type Management",
@@ -181,12 +142,12 @@ module.exports = {
         action: Action.ENUM.UPDATE,
         tag: Permission.ENUM.LEAVE_TYPE_MANAGEMENT,
       },
-      {
-        name: "Leave Type Management",
-        description: "Generate leave reports",
-        action: Action.ENUM.REPORT,
-        tag: Permission.ENUM.LEAVE_TYPE_MANAGEMENT,
-      },
+      // {
+      //   name: "Leave Type Management",
+      //   description: "Generate leave reports",
+      //   action: Action.ENUM.REPORT,
+      //   tag: Permission.ENUM.LEAVE_TYPE_MANAGEMENT,
+      // },
 
       // ------------------ Organization User Management ------------------
       // {
@@ -215,28 +176,16 @@ module.exports = {
         action: Action.ENUM.READ,
         tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
       },
+            {
+        name: "Leave Request Management",
+        description: "Create leave requests",
+        action: Action.ENUM.CREATE,
+        tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
+      },
       {
         name: "Leave Request Management",
         description: "Update leave requests",
         action: Action.ENUM.UPDATE,
-        tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
-      },
-      {
-        name: "Leave Request Management",
-        description: "Approve leave requests",
-        action: Action.ENUM.APPROVE,
-        tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
-      },
-      {
-        name: "Leave Request Management",
-        description: "Reject leave requests",
-        action: Action.ENUM.REJECT,
-        tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
-      },
-      {
-        name: "Leave Request Management",
-        description: "Recommend leave requests",
-        action: Action.ENUM.RECOMMEND,
         tag: Permission.ENUM.LEAVE_REQUEST_MANAGEMENT,
       },
 

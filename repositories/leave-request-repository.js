@@ -32,9 +32,7 @@ class LeaveRequestRepository extends BaseRepository {
 
     if (status) criteria.status = { [Op.eq]: status };
     if (date) criteria.start_date = { [Op.eq]: date };
-    console.log('date: ', date);
     if (date_range) criteria.start_date = { [Op.between]: date_range };
-    console.log('date_range: ', date_range);
     if (leave_type_uuid) leaveTypeCriteria.uuid = { [Op.eq]: leave_type_uuid };
     if (user_uuid) userCriteria.user_id = { [Op.eq]: user_uuid };
     if (archive) paranoid = false;
