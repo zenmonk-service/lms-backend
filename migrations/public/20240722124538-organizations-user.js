@@ -26,7 +26,12 @@ module.exports = {
         },
         onDelete: "CASCADE",
       },
-        createdAt: {
+      is_active: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
+      },
+      createdAt: {
         type: DataTypes.DATE,
         field: "created_at",
         defaultValue: DataTypes.fn("now"),

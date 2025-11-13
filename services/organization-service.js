@@ -74,30 +74,28 @@ exports.listUserOrganizations = async (payload) => {
     };
   }
 
+  const include = [
+    {
+      model: db.public.user,
+      where: { user_id },
+      through: {
+        attributes: [],
+        where: { is_active: true },
+      },
+      attributes: [],
+    },
+  ];
+
   const response = await organizationRepository.findAndCountAll(
     where,
-    [
-      {
-        model: db.public.user,
-        where: { user_id },
-        through: { attributes: [] },
-        attributes: [],
-      },
-    ],
+    include,
     offset,
     limit
   );
 
   response.current_page = page + 1;
   response.per_page = limit;
-  response.total = await organizationRepository.count(where, [
-    {
-      model: db.public.user,
-      where: { user_id },
-      through: { attributes: [] },
-      attributes: [],
-    },
-  ]);
+  response.total = await organizationRepository.count(where, include);
 
   return response;
 };

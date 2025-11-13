@@ -21,22 +21,6 @@ module.exports = (sequelize, DataTypes) => {
     updatePassword(password) {
       this.setDataValue("password", password);
     }
-
-    isActive() {
-      return this.getDataValue("is_active");
-    }
-
-    activate() {
-      if (this.isActive())
-        throw new ConflictError("User is already activated.");
-      this.setDataValue("is_active", true);
-    }
-
-    deactivate() {
-      if (!this.isActive())
-        throw new ConflictError("User is already deactivated.");
-      this.setDataValue("is_active", false);
-    }
   }
   User.init(
     {
@@ -116,11 +100,6 @@ module.exports = (sequelize, DataTypes) => {
             msg: "Role is required.",
           },
         },
-      },
-      is_active: {
-        type: DataTypes.BOOLEAN,
-        allowNull: false,
-        defaultValue: true,
       },
     },
     {

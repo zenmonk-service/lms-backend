@@ -41,6 +41,11 @@ module.exports = {
             key: "id",
           },
         },
+        is_active: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: true,
+        },
         createdAt: {
           type: DataTypes.DATE,
           field: "created_at",

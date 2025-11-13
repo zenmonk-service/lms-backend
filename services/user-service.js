@@ -15,11 +15,16 @@ const {
 } = require("../repositories/leave-balance-repository");
 const { Op } = require("sequelize");
 const { sequelize } = require("../config/db-connection");
+const {
+  organizationUserRepository,
+} = require("../repositories/organization-user-repository");
+const {
+  organizationRepository,
+} = require("../repositories/organization-repository");
 
 exports.createUser = async (payload) => {
   const organizationUuid =
-  payload.params.organization_uuid || payload.headers["org_uuid"];
-  console.log('organizationUuid: ', organizationUuid);
+    payload.params.organization_uuid || payload.headers["org_uuid"];
 
   const transaction = await transactionRepository.startTransaction();
 
@@ -31,8 +36,6 @@ exports.createUser = async (payload) => {
       organizationUuid,
       "uuid"
     );
-    // console.log('organization_id: ', organization_id);
-
     if (!organization_id) {
       throw new Error(`Organization with uuid ${organizationUuid} not found`);
     }
@@ -52,8 +55,10 @@ exports.createUser = async (payload) => {
         { transaction }
       );
     }
-    await user.addOrganization(organization_id, { transaction });
-    console.log('user: ', user);
+    await organizationUserRepository.create(
+      { organization_id, user_id: user.id },
+      { transaction }
+    );
     setSchema(organizationUuid);
 
     const role_id = await userRepository.getLiteralFrom(
@@ -83,7 +88,6 @@ exports.createUser = async (payload) => {
         ),
       ],
     });
-    console.log('leaveTypes: ', leaveTypes);
     const leaveBalancesPayload = leaveTypes.map((leaveType) => ({
       user_id: user.id,
       leave_type_id: leaveType.id,
@@ -91,7 +95,9 @@ exports.createUser = async (payload) => {
       leaves_allocated: leaveType.getLeaveCount(),
     }));
 
-    await leaveBalanceRepository.bulkCreate(leaveBalancesPayload, {transaction});
+    await leaveBalanceRepository.bulkCreate(leaveBalancesPayload, {
+      transaction,
+    });
 
     await transactionRepository.commitTransaction(transaction);
 
@@ -192,8 +198,9 @@ exports.getUserByEmail = async (payload) => {
 
 exports.activateUser = async (payload) => {
   const { user_uuid } = payload.params;
+  const org_uuid = payload.headers.org_uuid;
 
-  const user = await publicUserRepository.findOne({ user_id: user_uuid });
+  let user = await userRepository.findOne({ user_id: user_uuid });
 
   if (!user)
     throw new NotFoundError(
@@ -202,22 +209,88 @@ exports.activateUser = async (payload) => {
     );
 
   user.activate();
+  await user.save();
 
-  return user.save();
+  setSchema(process.env.DB_PUBLIC_SCHEMA);
+
+  const organization = await organizationRepository.findOne({ uuid: org_uuid });
+  user = await publicUserRepository.findOne({ user_id: user_uuid });
+
+  if (!organization) {
+    throw new NotFoundError(
+      "Organization not found",
+      "Organization with provided uuid not found"
+    );
+  }
+
+  const organizationUser = await organizationUserRepository.findOne({
+    organization_id: { [Op.eq]: organization.id },
+    user_id: { [Op.eq]: user.id },
+  });
+
+  if (!organizationUser) {
+    throw new NotFoundError(
+      "Membership not found",
+      "User is not a member of the given organization"
+    );
+  }
+
+  organizationUser.activate();
+  await organizationUser.save();
 };
 
 exports.deactivateUser = async (payload) => {
   const { user_uuid } = payload.params;
+  const org_uuid = payload.headers.org_uuid;
 
-  const user = await publicUserRepository.findOne({ user_id: user_uuid });
+  const transaction = await transactionRepository.startTransaction();
 
-  if (!user)
-    throw new NotFoundError(
-      "User not found",
-      "User with provided uuid not found"
-    );
+  try {
+    let user = await userRepository.findOne({ user_id: user_uuid });
 
-  user.deactivate();
+    if (!user)
+      throw new NotFoundError(
+        "User not found",
+        "User with provided uuid not found"
+      );
 
-  return user.save();
+    user.deactivate();
+    await user.save();
+
+    setSchema(process.env.DB_PUBLIC_SCHEMA);
+
+    const organization = await organizationRepository.findOne({
+      uuid: org_uuid,
+    });
+    user = await publicUserRepository.findOne({ user_id: user_uuid });
+
+    if (!organization) {
+      throw new NotFoundError(
+        "Organization not found",
+        "Organization with provided uuid not found"
+      );
+    }
+
+    const organizationUser = await organizationUserRepository.findOne({
+      organization_id: { [Op.eq]: organization.id },
+      user_id: { [Op.eq]: user.id },
+    });
+
+    if (!organizationUser) {
+      throw new NotFoundError(
+        "Membership not found",
+        "User is not a member of the given organization"
+      );
+    }
+
+    organizationUser.deactivate();
+    await organizationUser.save();
+
+    await transactionRepository.commitTransaction(transaction);
+
+    return user;
+  } catch (error) {
+    await transactionRepository.rollbackTransaction(transaction);
+    throw error;
+  }
 };

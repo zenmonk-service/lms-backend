@@ -1,5 +1,6 @@
 const { Model } = require("sequelize");
 const { isValidUUID } = require("../../common/validator");
+const { ConflictError } = require("../../../middleware/error");
 
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
@@ -9,6 +10,22 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "role_id",
         as: "role",
       });
+    }
+
+    isActive() {
+      return this.getDataValue("is_active");
+    }
+
+    activate() {
+      if (this.isActive())
+        throw new ConflictError("User is already activated.");
+      this.setDataValue("is_active", true);
+    }
+
+    deactivate() {
+      if (!this.isActive())
+        throw new ConflictError("User is already deactivated.");
+      this.setDataValue("is_active", false);
     }
   }
 
@@ -82,6 +99,11 @@ module.exports = (sequelize, DataTypes) => {
           model: "user",
           key: "id",
         },
+      },
+      is_active: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
       },
     },
     {
