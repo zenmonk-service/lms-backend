@@ -22,13 +22,13 @@ class UserRepository extends BaseRepository {
   }
 
   async getFilteredUsers(
-    { email, status, role_uuid },
+    { email, is_active , role_uuid },
     { archive, page: pageOption, limit: limitOption, search }
   ) {
     let criteria = {};
     const countAssociation = [];
     let paranoid = true;
-    if (status) criteria.status = { [Op.eq]: status };
+    if (is_active) criteria.is_active = { [Op.eq]: is_active };
     if (email) criteria.email = { [Op.like]: `%${email}%` };
     if (search) {
       criteria[Op.or] = [
@@ -51,6 +51,7 @@ class UserRepository extends BaseRepository {
       include,
       offset,
       limit,
+      order: [['is_active', 'DESC']],
     });
 
     response.current_page = page + 1;
