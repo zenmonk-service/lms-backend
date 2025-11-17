@@ -15,9 +15,9 @@ class RoleRepository extends BaseRepository {
 
   async getFilteredRoles({ page: pageOption, limit: limitOption, search }) {
     let criteria = {
-      uuid: {
-        [Op.ne]: "a3b1c6d4-5f27-4e1a-8b3c-9d0f12345678",
-      },
+      // uuid: {
+      //   [Op.ne]: "a3b1c6d4-5f27-4e1a-8b3c-9d0f12345678",
+      // },
     };
     if (search) {
       criteria = {
