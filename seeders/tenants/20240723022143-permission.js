@@ -31,12 +31,6 @@ module.exports = {
         action: Action.ENUM.ACTIVATE,
         tag: Permission.ENUM.USER_MANAGEMENT,
       },
-      {
-        name: "User Management",
-        description: "Deactivate users",
-        action: Action.ENUM.DEACTIVATE,
-        tag: Permission.ENUM.USER_MANAGEMENT,
-      },
 
       // ------------------ User Attendance Management ------------------
       // {
