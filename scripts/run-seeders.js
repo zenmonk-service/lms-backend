@@ -1,8 +1,9 @@
 const { Sequelize } = require("sequelize");
 const { Umzug, SequelizeStorage } = require("umzug");
-const { sequelize } = require("../models");
+const config = require("../config/config")[process.env.NODE_ENV];
 
 exports.runSeeders = async (schema) => {
+  const sequelize = new Sequelize(config);
   await sequelize.query(`CREATE SCHEMA IF NOT EXISTS "${schema}"`);
   const seeder = new Umzug({
     migrations: {
@@ -20,6 +21,6 @@ exports.runSeeders = async (schema) => {
     storage: new SequelizeStorage({ sequelize ,schema }),
     logger: console,
   });
-
   await seeder.up();
+  await sequelize.close();
 };

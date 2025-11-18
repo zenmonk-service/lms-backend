@@ -1,8 +1,9 @@
 const { Umzug, SequelizeStorage } = require("umzug");
 const { Sequelize } = require("sequelize");
-const { sequelize } = require("../models");
+const config = require("../config/config")[process.env.NODE_ENV];
 
 exports.createSchemaAndRunMigrations = async (schema) => {
+  const sequelize = new Sequelize(config);
   await sequelize.query(`CREATE SCHEMA IF NOT EXISTS "${schema}"`);
 
   const migrator = new Umzug({
@@ -24,4 +25,5 @@ exports.createSchemaAndRunMigrations = async (schema) => {
   });
 
   await migrator.up();
+  await sequelize.close();
 };

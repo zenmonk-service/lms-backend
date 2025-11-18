@@ -12,7 +12,6 @@ exports.createUser = async (req, res, next) => {
       .status(HTTP_STATUS_CODE.ENUM.CREATED)
       .json({ message: "User created successfully." });
   } catch (error) {
-    console.log('error: ', error);
     next(error);
   }
 };
