@@ -16,12 +16,16 @@ const { getSchema, setSchema } = require("../lib/schema");
 const { Op } = require("sequelize");
 
 exports.getFilteredOrganizations = async (payload) => {
-  // payload = await validatingQueryParameters(payload);
+  payload = await validatingQueryParameters({
+    ...payload,
+    repository: organizationRepository,
+  });
   let {
     page: pageOption = 1,
     limit: limitOption = 10,
-    order: order_type,
-    order_column,
+    order: order_type = "DESC",
+    order_column = "created_at",
+    search,
   } = payload.query;
   const { offset, limit, page } = new Paginator(pageOption, limitOption);
   const include = [
@@ -30,19 +34,23 @@ exports.getFilteredOrganizations = async (payload) => {
     },
   ];
   const order = [[order_column, order_type]];
-
+  const criteria = {};
+  if (search) {
+    criteria.name = {
+      [Op.iLike]: `%${search}%`,
+    };
+  }
   const response = await organizationRepository.findAndCountAll(
-    {},
+    criteria,
     include,
     offset,
     limit,
     order,
-    true,
-    attributes
+    true
   );
   response.current_page = page + 1;
   response.per_page = limit;
-  response.total = await this.count({}, { paranoid });
+  response.total = await organizationRepository.count({}, { paranoid: true });
   return response;
 };
 
@@ -149,35 +157,6 @@ exports.getOrganizationByUUID = () => {
     throw new NotFoundError("organization not found");
   }
   return organizationDetails;
-};
-
-exports.getFilteredOrganizations = async (payload) => {
-  const { search } = payload.query;
-
-  const { offset, limit, page } = new Paginator(
-    payload.query.page,
-    payload.query.limit
-  );
-
-  const where = {};
-  if (search) {
-    where.name = {
-      [Op.iLike]: `%${search}%`,
-    };
-  }
-
-  const response = await organizationRepository.findAndCountAll(
-    where,
-    [],
-    offset,
-    limit
-  );
-
-  response.current_page = page + 1;
-  response.per_page = limit;
-  response.total = await organizationRepository.count(where, []);
-
-  return response;
 };
 
 exports.activateOrganization = async (payload) => {

@@ -1,5 +1,5 @@
 const { setSchema } = require("../lib/schema");
-const { NotFoundError, UnauthorizedError } = require("../middleware/error");
+const { NotFoundError, UnauthorizedError, ConflictError } = require("../middleware/error");
 const {
   publicUserRepository,
 } = require("../repositories/public-user-repository");
@@ -55,10 +55,18 @@ exports.createUser = async (payload) => {
         { transaction }
       );
     }
-    await organizationUserRepository.create(
-      { organization_id, user_id: user.id },
-      { transaction }
+    const organizationUser = await organizationUserRepository.findOne(
+      { organization_id: { [Op.eq]: organization_id }, user_id: { [Op.eq]: user.id } }
     );
+    if (!organizationUser) {
+      await organizationUserRepository.create(
+        { organization_id, user_id: user.id },
+        { transaction }
+      );
+    }else{
+      throw new ConflictError('User already exists in Organization.')
+    }
+
     setSchema(organizationUuid);
 
     const role_id = await userRepository.getLiteralFrom(

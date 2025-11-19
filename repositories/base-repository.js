@@ -132,7 +132,7 @@ exports.BaseRepository = class BaseRepository {
   async findOrCreate(
     criteria,
     payload,
-    include,
+    include=[],
     transaction,
     returning = ["*"]
   ) {
