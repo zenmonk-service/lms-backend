@@ -41,7 +41,7 @@ exports.createLeaveType = async (payload) => {
     const applicableFor = leaveType.getApplicableFor();
 
     const criteria = {};
-   if (applicableFor.type === "role" && applicableFor.value != 'all') {
+    if (applicableFor.type === "role" && applicableFor.value != "all") {
       criteria.role_id = {
         [Op.in]: applicableFor.value.map((role_uuid) =>
           userRepository.getLiteralFrom("role", role_uuid, "uuid")
@@ -60,8 +60,8 @@ exports.createLeaveType = async (payload) => {
     const leaveBalances = userIds.map((user) => ({
       user_id: user.id,
       leave_type_id: leaveType.id,
-      balance: leaveType.getLeaveCount(),
-      leaves_allocated: leaveType.getLeaveCount(),
+      balance: leaveType.getLeaveCount() ?? 0,
+      leaves_allocated: leaveType.getLeaveCount() ?? 0,
     }));
     await leaveBalanceRepository.bulkCreate(leaveBalances, { transaction });
 
@@ -112,4 +112,3 @@ exports.deactivateLeaveType = async (payload) => {
 
   return leaveType.save();
 };
-

@@ -29,7 +29,7 @@ module.exports = (sequelize, DataTypes) => {
     }
 
     getLeaveCount() {
-      return this.getAccrual().leave_count;
+      return this.getAccrual()?.leave_count;
     }
 
     toJSON() {
