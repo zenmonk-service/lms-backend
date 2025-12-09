@@ -53,21 +53,23 @@ module.exports = (sequelize, DataTypes) => {
             //if (this.isApproved()) throw new ConflictError({ message: `Leave Request is already ${this.getDataValue("status")}` })
             if (this.isCancelled() || this.isRejected()) throw new ForbiddenError({ message: `Leave Request is already ${this.getDataValue("status")}` })
             this.setDataValue("status", LeaveRequestStatus.ENUM.APPROVED)
-            this.setDataValue("status_changed_by", user.email);
+            this.setDataValue("status_changed_by", [user]);
         }
 
         recommend(user) {
             if (this.isRecommended()) throw new ConflictError({ message: `Leave Request is already ${this.getDataValue("status")}` })
             if (!this.isPending()) throw new ForbiddenError({ message: `Leave Request is already ${this.getDataValue("status")}` })
+            let changedBy = this.getDataValue("status_changed_by");
+            changedBy.push(user);
             this.setDataValue("status", LeaveRequestStatus.ENUM.RECOMMENDED);
-            this.setDataValue("status_changed_by", user.email);
+            this.setDataValue("status_changed_by", changedBy);
         }
 
         reject(user) {
             if (this.isRejected()) throw new ConflictError({ message: `Leave Request is already ${this.getDataValue("status")}` })
             if (this.isCancelled() || this.isApproved()) throw new ForbiddenError({ message: `Leave Request is already ${this.getDataValue("status")}` })
             this.setDataValue("status", LeaveRequestStatus.ENUM.REJECTED);
-            this.setDataValue("status_changed_by", user.email);
+            this.setDataValue("status_changed_by", [user]);
         }
 
         cancel(user) {
@@ -286,7 +288,7 @@ module.exports = (sequelize, DataTypes) => {
             }
         },
         status_changed_by: {
-            type: DataTypes.STRING,
+            type: DataTypes.ARRAY(DataTypes.JSONB),
             allowNull: true
         }
     }, {
