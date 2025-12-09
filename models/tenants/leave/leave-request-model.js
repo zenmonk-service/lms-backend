@@ -57,8 +57,8 @@ module.exports = (sequelize, DataTypes) => {
         }
 
         recommend(user) {
-            if (this.isRecommended()) throw new ConflictError({ message: `Leave Request is already ${this.getDataValue("status")}` })
-            if (!this.isPending()) throw new ForbiddenError({ message: `Leave Request is already ${this.getDataValue("status")}` })
+            // if (this.isRecommended()) throw new ConflictError({ message: `Leave Request is already ${this.getDataValue("status")}` })
+            if (!this.isPending() && !this.isRecommended()) throw new ForbiddenError({ message: `Leave Request is already ${this.getDataValue("status")}` })
             let changedBy = this.getDataValue("status_changed_by") || [];
             this.setDataValue("status", LeaveRequestStatus.ENUM.RECOMMENDED);
             this.setDataValue("status_changed_by", [...changedBy, user]);
