@@ -4,20 +4,25 @@
   "description": "Leave Management Service",
   "main": "server.js",
   "scripts": {
-    "setup": "npm install && npm run db:create && npm run up && npm run seed",
     "start": "node server.js",
     "dev": "nodemon server.js",
     "lint:fix": "eslint --fix .",
     "test": "jest --config=jest.config.js --forceExit --watchAll",
+  
     "db:create": "npx sequelize-cli db:create",
     "db:drop": "npx sequelize-cli db:drop",
     "up": "npx sequelize-cli db:migrate",
     "undo": "npx sequelize-cli db:migrate:undo",
     "down": "npx sequelize-cli db:migrate:undo:all",
+  
     "seed": "npx sequelize-cli db:seed:all",
     "seed:undo": "npx sequelize-cli db:seed:undo",
     "seed:undo:all": "npx sequelize-cli db:seed:undo:all",
-    "handle-leave-balance": "node commands/handle-leave-balance.js"
+  
+    "handle-leave-balance": "node commands/handle-leave-balance.js",
+  
+    "setup": "npm ci && npm run db:create && npm run up && npm run seed",
+    "refresh": "git pull && npm ci"
   },
   "author": "",
   "license": "MIT",
