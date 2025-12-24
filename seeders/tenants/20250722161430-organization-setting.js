@@ -42,6 +42,7 @@ module.exports = {
       [
         {
           theme: JSON.stringify(theme),
+          attendance_method: "manual",
           work_days: JSON.stringify([
             "monday",
             "tuesday",

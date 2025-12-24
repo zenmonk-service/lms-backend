@@ -1,6 +1,7 @@
 const { Model } = require("sequelize");
 const { WorkDay } = require("./enum/work-day-enum");
 const { UserIdPattern } = require("./enum/id-pattern-enum");
+const { AttendanceMethod } = require("./enum/attendance-method-enum");
 
 module.exports = (sequelize, DataTypes) => {
   class OrganizationSetting extends Model {
@@ -29,6 +30,10 @@ module.exports = (sequelize, DataTypes) => {
       },
       theme: {
         type: DataTypes.JSONB,
+        allowNull: false,
+      },
+      attendance_method: {
+        type: DataTypes.ENUM(AttendanceMethod.getValues()),
         allowNull: false,
       },
       work_days: {

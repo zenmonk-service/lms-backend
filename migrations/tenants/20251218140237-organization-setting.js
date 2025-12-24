@@ -1,5 +1,6 @@
 "use strict";
 
+const { AttendanceMethod } = require("../../models/tenants/organization/enum/attendance-method-enum");
 const {
   UserIdPattern,
 } = require("../../models/tenants/organization/enum/id-pattern-enum");
@@ -17,6 +18,10 @@ module.exports = {
           type: DataTypes.INTEGER,
           primaryKey: true,
           autoIncrement: true,
+          allowNull: false,
+        },
+        attendance_method: {
+          type: DataTypes.ENUM(AttendanceMethod.getValues()),
           allowNull: false,
         },
         work_days: {
