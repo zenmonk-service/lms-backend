@@ -36,14 +36,6 @@ module.exports = {
           type: DataTypes.TIME,
           allowNull: false,
         },
-        organization_logo_id: {
-          type: DataTypes.INTEGER,
-          allowNull: true,
-          // references: {
-          //   model: "attachment",
-          //   key: "id",
-          // },
-        },
         employee_id_pattern_type: {
           type: DataTypes.ENUM(UserIdPattern.getValues()),
           allowNull: true,

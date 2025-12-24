@@ -15,7 +15,6 @@ module.exports = (sequelize, DataTypes) => {
         ...this.get(),
         id: undefined,
         company_id: undefined,
-        organization_logo_id: undefined,
       };
     }
   }
@@ -85,14 +84,6 @@ module.exports = (sequelize, DataTypes) => {
               throw new Error("End time must be greater than start time.");
           },
         },
-      },
-      organization_logo_id: {
-        type: DataTypes.INTEGER,
-        allowNull: true,
-        // references: {
-        //   model: "attachment",
-        //   key: "id",
-        // },
       },
       employee_id_pattern_type: {
         type: DataTypes.ENUM(UserIdPattern.getValues()),

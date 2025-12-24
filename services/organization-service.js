@@ -20,7 +20,9 @@ const { NotFoundError, BadRequestError } = require("../middleware/error");
 const db = require("../models");
 const { getSchema, setSchema } = require("../lib/schema");
 const { Op } = require("sequelize");
-const { DayStatus } = require("../models/tenants/organization/enum/day-status-enum");
+const {
+  DayStatus,
+} = require("../models/tenants/organization/enum/day-status-enum");
 
 exports.getFilteredOrganizations = async (payload) => {
   payload = await validatingQueryParameters({
@@ -71,6 +73,13 @@ exports.createOrganization = async (payload) => {
   } catch (err) {
     throw new Error(err);
   }
+};
+
+exports.updateOrganization = async (payload) => {
+  await organizationRepository.updateOrganization(
+    payload.params.organization_uuid,
+    payload.body
+  );
 };
 
 exports.listUserOrganizations = async (payload) => {
@@ -150,7 +159,7 @@ exports.loggedInOrganization = async (payload) => {
   return userData;
 };
 
-exports.getOrganizationByUUID = () => {
+exports.getOrganizationByUUID = (payload) => {
   const { organization_uuid } = payload.params;
   if (!organization_uuid) {
     throw new BadRequestError("organization uuid not provided");

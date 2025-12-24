@@ -25,6 +25,17 @@ exports.createOrganization = async (req, res, next) => {
   }
 };
 
+exports.updateOrganization = async (req, res, next) => {
+  try {
+    await organizationService.updateOrganization(req);
+    res
+      .status(HTTP_STATUS_CODE.ENUM.CREATED)
+      .json({ message: "Organization updated successfully." });
+  } catch (err) {
+    next(err);
+  }
+}
+
 exports.getOrganizationByUUID = async (req, res, next) => {
   try {
     const response = await organizationService.getOrganizationByUUID(req);
